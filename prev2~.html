@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS D1.1 / ASME IX / BS EN ISO - Welding Documentation System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', 'Times New Roman', Times, serif; background: #e8ecf1; padding: 20px; color: #2c3e50; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; box-shadow: 0 6px 30px rgba(0,0,0,0.12); border-radius: 4px; }
+        .app-header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; padding: 16px 30px; border-bottom: 4px solid #e74c3c; display: flex; justify-content: space-between; align-items: center; }
+        .app-header h1 { font-size: 22px; font-weight: 600; letter-spacing: 0.5px; }
+        .global-company-settings { display: flex; gap: 12px; align-items: center; }
+        .global-company-settings input { padding: 7px 12px; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; font-size: 13px; min-width: 200px; background: rgba(255,255,255,0.1); color: white; }
+        .global-company-settings input::placeholder { color: rgba(255,255,255,0.5); }
+        .nav-tabs { display: flex; background: #2c3e50; }
+        .nav-tab { flex: 1; padding: 14px 20px; text-align: center; cursor: pointer; font-weight: 600; color: #95a5a6; border: none; background: transparent; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; transition: all 0.2s; }
+        .nav-tab:hover { background: #34495e; color: white; }
+        .nav-tab.active { background: white; color: #1a1a2e; box-shadow: 0 -2px 0 #e74c3c inset; }
+        .content { padding: 30px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .aws-form { border: none; padding: 20px; background: white; }
+        .pdf-page { background: white; position: relative; }
+        .form-title { text-align: center; font-size: 25px; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; color: #1a1a2e; }
+        .standard-selection { text-align: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #333; }
+        .standard-selection select { padding: 6px 15px; font-size: 14px; line-height: 1.0; font-weight: bold; background: white; font-family: 'Times New Roman', Times, serif; text-align: center; border: 0px solid #ccc; border-radius: 3px; }
+        .company-header-box { border: none; padding: 12px 20px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; }
+        .company-info { flex: 1; }
+        .company-name-input { font-size: 18px; font-weight: 600; border: none; background: transparent; border-bottom: 1px dashed #999; padding: 4px 0; line-height: 1.5; width: 100%; max-width: 400px; outline: none; }
+        .company-name-input:focus { border-bottom-color: #2980b9; }
+        .certification-input { font-size: 13px; border: none; background: transparent; border-bottom: 1px dashed #999; padding: 4px 0; line-height: 1.5; width: 100%; max-width: 300px; margin-top: 5px; outline: none; }
+        .certification-input:focus { border-bottom-color: #2980b9; }
+        .revision-box { text-align: right; font-size: 12px; }
+        .revision-box input { padding: 3px 5px; border: none; border-bottom: 1px dashed #999; background: transparent; outline: none; font-family: 'Segoe UI', 'Times New Roman', Times, serif; }
+        .form-row { display: flex; margin-bottom: 8px; align-items: center; }
+        .form-label { width: 220px; font-weight: 600; font-size: 11px; text-transform: uppercase; color: #555; letter-spacing: 0.3px; }
+        .form-field { flex: 1; }
+        .form-field input, .form-field select, .form-field textarea { width: 100%; padding: 6px 10px; border: none; border-bottom: 1px dashed #999; font-family: 'Segoe UI', 'Times New Roman', Times, serif; font-size: 13px; background: transparent; line-height: 1.6; min-height: 34px; box-sizing: border-box; outline: none; transition: border-color 0.2s; }
+        .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-bottom-color: #2980b9; }
+        .form-field select { padding: 5px 10px; cursor: pointer; }
+        .form-field textarea { min-height: 60px; resize: vertical; border: 1px dashed #ccc; border-radius: 3px; padding: 8px 10px; }
+        .form-field textarea:focus { border-color: #2980b9; }
+
+        /* Clickable Section Header */
+        .section-header {
+            background: #2c3e50;
+            color: white;
+            padding: 10px 16px;
+            margin: 18px 0 10px 0;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: background 0.2s;
+            letter-spacing: 0.5px;
+            border-radius: 2px;
+        }
+        .section-header:hover {
+            background: #34495e;
+        }
+        .section-header .toggle-icon {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .section-header .help-badge {
+            background: #253529;
+            color: silver;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 10px;
+            text-transform: none;
+        }
+
+        /* Reference Note Panel */
+        .reference-note {
+            display: none;
+            background: #f8f9fa;
+            border-left: 3px solid #3498db;
+            padding: 15px;
+            margin: 5px 0 15px 0;
+            border-radius: 0 3px 3px 0;
+        }
+        .reference-note.active {
+            display: block;
+        }
+        .reference-note h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 14px;
+            border-bottom: 1px solid #bdc3c7;
+            padding-bottom: 5px;
+        }
+        .reference-note p {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #34495e;
+            margin-bottom: 10px;
+        }
+        .reference-note ul, .reference-note ol {
+            margin-left: 20px;
+            font-size: 12px;
+            color: #34495e;
+            margin-bottom: 10px;
+        }
+        .reference-note li {
+            margin-bottom: 3px;
+        }
+        .reference-note .code-ref {
+            background: #2c3e50;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        /* Document Upload Area */
+        .doc-upload-area {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #999;
+        }
+        .doc-upload-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-right: 8px;
+            transition: background 0.2s;
+        }
+        .doc-upload-btn:hover { background: #2980b9; }
+        .doc-list { margin-top: 8px; font-size: 11px; }
+        .doc-item { background: #f5f7fa; padding: 6px 12px; margin: 3px 0; border-radius: 3px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #e8e8e8; }
+        .doc-item .doc-name { color: #2c3e50; }
+        .doc-item .doc-remove { color: #e74c3c; cursor: pointer; font-weight: bold; padding: 0 4px; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+        .table-header { display: grid; background: #2c3e50; color: white; padding: 8px 10px; font-weight: 600; font-size: 11px; margin-top: 10px; text-transform: uppercase; letter-spacing: 0.3px; }
+        .table-row { display: grid; padding: 6px 10px; border-bottom: 1px solid #e0e0e0; align-items: center; }
+        .table-row input, .table-row select { width: 100%; padding: 6px 8px; border: none; border-bottom: 1px dashed #999; font-size: 12px; line-height: 1.5; min-height: 32px; background: transparent; outline: none; }
+        .photo-placeholder-box { border: 2px dashed #bbb; padding: 15px; text-align: center; background: #fafafa; margin: 8px 0; cursor: pointer; min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: border-color 0.2s, background 0.2s; border-radius: 4px; }
+        .photo-placeholder-box:hover { border-color: #3498db; background: #f0f7ff; }
+        .photo-placeholder-box.has-image { border-style: solid; border-color: #27ae60; background: #f0faf0; padding: 8px; }
+        .photo-preview { max-width: 100%; max-height: 120px; object-fit: contain; }
+        .photo-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 10px 0; }
+        .btn-group { display: flex; gap: 12px; margin-top: 25px; padding-top: 20px; border-top: 2px solid #333; }
+        .btn { padding: 10px 24px; border: none; background: white; font-weight: 600; cursor: pointer; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 3px; transition: all 0.2s; }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        .btn-primary { background: #1a1a2e; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-warning { background: #f39c12; color: white; }
+        .checkbox-group { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+        .checkbox-item { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+        .checkbox-item input[type="checkbox"] { accent-color: #1a1a2e; }
+        .signature-section { margin-top: 30px; padding: 20px 15px 15px; border-top: 3px double #333; background: #fafbfc; border-radius: 3px; }
+        .signature-title { font-weight: 700; margin-bottom: 18px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #1a1a2e; text-align: center; }
+        .signature-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px; }
+        .signature-item { text-align: center; font-size: 12px; padding: 10px 5px; background: white; border: 1px solid #e0e0e0; border-radius: 4px; }
+        .signature-item small { display: block; margin-top: 8px; color: #666; }
+        .signature-item input[type="text"] { border: none; border-bottom: 1px dashed #999; width: 140px; padding: 6px 4px; text-align: center; font-size: 12px; background: transparent; outline: none; }
+        .signature-item input[type="text"]:focus { border-bottom-color: #2980b9; }
+        .signature-item input[type="date"] { border: none; border-bottom: 1px dashed #999; padding: 4px; font-size: 11px; background: transparent; outline: none; }
+        .footer-note { margin-top: 15px; padding: 12px; background: #f8f9fa; border: none; border-top: 1px solid #ddd; font-size: 11px; text-align: center; }
+        .footer-note input { border: none; background: transparent; border-bottom: 1px dashed #999; padding: 4px 8px; text-align: center; min-width: 250px; font-size: 12px; outline: none; }
+        .records-section { margin-top: 30px; padding-top: 20px; border-top: 3px double #333; }
+        .records-section h3 { font-size: 14px; color: #1a1a2e; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .record-item { border: 1px solid #e0e0e0; padding: 12px 16px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; background: #fafafa; border-radius: 3px; transition: background 0.2s; }
+        .record-item:hover { background: #f0f4f8; }
+        .btn-small { padding: 5px 12px; font-size: 11px; margin-left: 8px; border: 1px solid #ccc; background: white; border-radius: 2px; cursor: pointer; transition: all 0.2s; }
+        .btn-small:hover { background: #f0f0f0; }
+        .file-input-hidden { display: none; }
+        .material-select { background-color: #fff; cursor: pointer; }
+
+        /* Joint Library Modal */
+        .photo-action-btn { background: #2c6b9e; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; transition: background 0.2s; }
+        .photo-action-btn:hover { background: #1d4f78; }
+    .joint-lib-btn { background: #8e44ad; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; transition: background 0.2s; }
+        .joint-lib-btn:hover { background: #7d3c98; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background: white; border-radius: 6px; width: 90%; max-width: 900px; max-height: 85vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+        .modal-header { background: #2c3e50; color: white; padding: 14px 20px; border-radius: 6px 6px 0 0; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .modal-close { background: none; border: none; color: white; font-size: 22px; cursor: pointer; padding: 0 4px; }
+        .modal-body { padding: 20px; }
+        .joint-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+        .joint-card { border: 1px solid #e0e0e0; border-radius: 4px; overflow: hidden; cursor: pointer; transition: all 0.2s; background: #fafafa; }
+        .joint-card:hover { border-color: #8e44ad; box-shadow: 0 2px 10px rgba(142,68,173,0.15); transform: translateY(-2px); }
+        .joint-card-img { width: 100%; height: 110px; object-fit: contain; background: #f0f0f0; display: flex; align-items: center; justify-content: center; color: #999; font-size: 11px; }
+        .joint-card-img img { width: 100%; height: 100%; object-fit: contain; }
+        .joint-card-label { padding: 8px; text-align: center; font-size: 11px; font-weight: 600; color: #333; text-transform: uppercase; letter-spacing: 0.3px; }
+        .joint-card-upload { position: relative; }
+        .joint-card-upload input { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .joint-upload-hint { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.6); color: white; font-size: 10px; text-align: center; padding: 4px; opacity: 0; transition: opacity 0.2s; }
+        .joint-card:hover .joint-upload-hint { opacity: 1; }
+        .joint-card .no-image-icon { font-size: 32px; color: #ccc; }
+        @media print {
+            .photo-action-btn, .joint-lib-btn, .btn-group, .records-section, .nav-tabs, .app-header, .global-company-settings { display: none !important; }
+            .content { padding: 0 !important; }
+            .pdf-page { page-break-after: always; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="app-header">
+            <h1>Welding Documentation System</h1>
+            <div class="global-company-settings">
+                <input type="text" id="global_company_name" placeholder="Company Name" value="INLEX CORPORATION SDN. BHD." onchange="updateAllCompanyNames()">
+                <input type="text" id="global_certification" placeholder="Certification" value="Certified Welding Fabricator" onchange="updateAllCertifications()">
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('wps', this)">WPS</button>
+            <button class="nav-tab" onclick="switchTab('pqr', this)">PQR</button>
+            <button class="nav-tab" onclick="switchTab('wqt', this)">WPQ</button>
+        </div>
+
+        <div class="content">
+            <!-- ==================== WPS TAB ==================== -->
+            <div id="wps" class="tab-content active">
+                <div class="aws-form" id="wps-form">
+                    <div class="pdf-page" id="wps-page1">
+                        <div class="form-title">WELDING PROCEDURE SPECIFICATION (WPS)</div>
+                        <div class="standard-selection">
+                            <select id="wps_standard">
+                                <option>AWS D1.1/D1.1M:2020</option>
+                                <option>QW-200.1 ASME SECTION IX BOILER AND PRESSURE VESSEL CODE</option>
+                                <option>BS EN ISO 15614-1</option>
+                                <option>ASME SECTION IX / BS EN ISO</option>
+                            </select>
+                        </div>
+                        <div class="company-header-box">
+                            <div class="company-info">
+                                <input type="text" id="wps_company_name" class="company-name-input" value="INLEX CORPORATION SDN. BHD.">
+                                <br><input type="text" id="wps_certification" class="certification-input" value="Certified Welding Fabricator">
+                            </div>
+                            <div class="revision-box">
+                                WPS No. <input type="text" id="wps_number" style="width:207.5px" placeholder="WPS-XXX"><br>
+                		Date: <input type="date" id="wps_date" style="width:130px">
+                                Rev. <input type="text" id="wps_rev" style="width:50px" value="0">
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-row"><span class="form-label">Supporting PQR No.:</span><div class="form-field"><input type="text" id="wps_pqr" placeholder="PQR-XXX"></div></div>
+                <div class="form-row"><span class="form-label">Date.:</span><div class="form-field"><input type="text" id="wps_pqr_date" placeholder="date"></div></div>
+
+                <div class="form-row"><span class="form-label">Welding Process:</span><div class="form-field"><select id="wps_process"><option>SMAW</option><option>GTAW</option><option>GMAW</option><option>FCAW</option><option>SAW</option></select></div></div>
+
+                            <div class="form-row"><span class="form-label">Type:</span><div class="form-field"><select id="wps_type"><option>Manual</option><option>Semi-Automatic</option><option>Automatic</option></select></div></div>
+                        </div>
+
+                        <!-- JOINT DESIGN Section with Reference Note -->
+                        <div class="section-header" onclick="toggleReference('wps-joint-ref')">
+                            <span>JOINT DESIGN (QW-402) <span class="help-badge">Click for help</span></span>
+                            <span class="toggle-icon" id="wps-joint-icon">▼</span>
+                        </div>
+                        <div class="reference-note" id="wps-joint-ref">
+                            <h4><span class="code-ref">ASME IX QW-402</span> Joint Design Reference</h4>
+                            <p><strong>How to complete this section:</strong></p>
+                            <ul>
+                                <li><strong>Joint Type:</strong> Select Butt, Fillet, Corner, Lap, Edge, or T-Joint</li>
+                                <li><strong>Backing:</strong> Indicate if backing bar is used (Yes/No)</li>
+                                <li><strong>Root Opening (B):</strong> Gap between base metals at the root (typical: 1.5-6mm)</li>
+                                <li><strong>Root Face (U):</strong> Thickness of the root face (land) - typical: 1-3mm</li>
+                                <li><strong>Groove Angle (&alpha;):</strong> Included angle of the groove (typical: 60&deg; for V-groove)</li>
+                            </ul>
+                            <p><strong>Qualified Thickness Range (QW-451.1):</strong></p>
+                            <table style="width:80%;border-collapse:collapse;margin:8px 0;">
+                                <tr><td style="border:1px solid #999;padding:4px 8px;font-weight:bold;">Test Coupon Thickness (T)</td><td style="border:1px solid #999;padding:4px 8px;font-weight:bold;">Min Qualified</td><td style="border:1px solid #999;padding:4px 8px;font-weight:bold;">Max Qualified</td></tr>
+                                <tr><td style="border:1px solid #999;padding:4px 8px;">8.01mm Pipe (0.315")</td><td style="border:1px solid #999;padding:4px 8px;">1.5mm (1/16")</td><td style="border:1px solid #999;padding:4px 8px;">16mm (5/8")</td></tr>
+                                <tr><td style="border:1px solid #999;padding:4px 8px;">12.7mm Plate (0.500")</td><td style="border:1px solid #999;padding:4px 8px;">3.0mm (1/8")</td><td style="border:1px solid #999;padding:4px 8px;">25.4mm (1.0")</td></tr>
+                            </table>
+                            <p><strong>Base Metal vs. Deposit Thickness:</strong> For full penetration groove welds, base metal (T) and deposit (t) ranges are identical. For fillet welds, base metal thickness is unlimited but deposit thickness is limited to 2t.</p>
+                            <p><strong>ASME IX Requirements:</strong> Changes in joint design outside qualified range require requalification.</p>
+                            <div class="doc-upload-area">
+                                <strong>Upload Reference Documents:</strong><br>
+                                <button class="doc-upload-btn" onclick="uploadDocument('wps-joint')">Upload Joint Design Doc</button>
+                                <div class="doc-list" id="wps-joint-docs"></div>
+                                <input type="file" id="wps-joint-doc-input" class="file-input-hidden" accept=".pdf,.doc,.docx,.jpg,.png" onchange="addDocument('wps-joint', this)">
+                            </div>
+                        </div>
+
+                        <div class="photo-grid-2">
+                            <div class="photo-placeholder-box" id="wps-photo1-container">
+                                <div style="font-size:28px"></div><strong>JOINT DESIGN SKETCH</strong>
+                                <img id="wps-photo1-preview" class="photo-preview" style="display:none">
+                                <input type="file" id="wps-photo1" class="file-input-hidden" accept="image/*" onchange="previewImage(this,'wps-photo1-preview','wps-photo1-container')">
+                                <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+                                    <button class="photo-action-btn" onclick="document.getElementById('wps-photo1').click()">Upload Image</button>
+                                    <button class="joint-lib-btn" onclick="openJointLibrary('wps-photo1')">Joint Library</button>
+                                </div>
+                            </div>
+                            <div class="photo-placeholder-box" id="wps-photo2-container">
+                                <div style="font-size:28px"></div><strong>WELD PASS SEQUENCE</strong>
+                                <img id="wps-photo2-preview" class="photo-preview" style="display:none">
+                                <input type="file" id="wps-photo2" class="file-input-hidden" accept="image/*" onchange="previewImage(this,'wps-photo2-preview','wps-photo2-container')">
+                                <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+                                    <button class="photo-action-btn" onclick="document.getElementById('wps-photo2').click()">Upload Image</button>
+                                    <button class="joint-lib-btn" onclick="openJointLibrary('wps-photo2')">Joint Library</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">ANGLE (&alpha;):</span><div class="form-field"><input type="text" id="angle" placeholder="70°"></div></div>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Joint Type:</span><div class="form-field"><select id="joint_type"><option>Butt</option><option>Fillet</option><option>Corner</option><option>Lap</option><option>Edge</option><option>T-Joint</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Backing:</span><div class="form-field"><select id="backing"><option>Yes</option><option>No</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Backing Material:</span><div class="form-field"><input type="text" id="backing_material" placeholder="Steel"></div></div>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Root Opening-B (mm):</span><div class="form-field"><input type="text" id="root_opening" placeholder="3"></div></div>
+                            <div class="form-row"><span class="form-label">Root Face-U (mm):</span><div class="form-field"><input type="text" id="root_face" placeholder="1.5"></div></div>
+                            <div class="form-row"><span class="form-label">Groove Angle:</span><div class="form-field"><input type="text" id="groove_angle" placeholder="60°"></div></div>
+                        </div>
+
+                        <!-- BASE METALS Section with Reference Note -->
+                        <div class="section-header" onclick="toggleReference('wps-base-ref')">
+                            <span>BASE METALS(QW-403) <span class="help-badge">Click for help</span></span>
+                            <span class="toggle-icon" id="wps-base-icon">▼</span>
+                        </div>
+                        <div class="reference-note" id="wps-base-ref">
+                            <h4><span class="code-ref">ASME IX QW-403</span> Base Metal Reference</h4>
+                            <p><strong>Purpose of P-Numbers:</strong> Materials with the same P-Number weld similarly, so one procedure qualification covers all materials within that group. SA516-70 and SA106-B are both P-No. 1 &mdash; one test covers both.</p>
+                            <p><strong>P-Number Quick Reference:</strong></p>
+                            <table style="width:80%;border-collapse:collapse;margin:8px 0;">
+                                <tr><td style="border:1px solid #999;padding:3px 8px;font-weight:bold;">P-No.</td><td style="border:1px solid #999;padding:3px 8px;font-weight:bold;">Material Type</td><td style="border:1px solid #999;padding:3px 8px;font-weight:bold;">Examples</td></tr>
+                                <tr><td style="border:1px solid #999;padding:3px 8px;">P1</td><td style="border:1px solid #999;padding:3px 8px;">Carbon Steel (C-Mn-Si)</td><td style="border:1px solid #999;padding:3px 8px;">SA106, SA516, SA36, SA105, API 5L X52</td></tr>
+                                <tr><td style="border:1px solid #999;padding:3px 8px;">P3</td><td style="border:1px solid #999;padding:3px 8px;">Low Alloy Steel (1/2% Mo)</td><td style="border:1px solid #999;padding:3px 8px;">SA204, SA209 T1</td></tr>
+                                <tr><td style="border:1px solid #999;padding:3px 8px;">P4</td><td style="border:1px solid #999;padding:3px 8px;">Low Alloy (1% Cr - 1/2% Mo)</td><td style="border:1px solid #999;padding:3px 8px;">SA387 Gr.12, SA335 P12</td></tr>
+                                <tr><td style="border:1px solid #999;padding:3px 8px;">P5A</td><td style="border:1px solid #999;padding:3px 8px;">Low Alloy (2.25% Cr - 1% Mo)</td><td style="border:1px solid #999;padding:3px 8px;">SA387 Gr.22, SA335 P22</td></tr>
+                                <tr><td style="border:1px solid #999;padding:3px 8px;">P8</td><td style="border:1px solid #999;padding:3px 8px;">Austenitic Stainless Steel</td><td style="border:1px solid #999;padding:3px 8px;">SA240 304/304L, SA312 TP316</td></tr>
+                                <tr><td style="border:1px solid #999;padding:3px 8px;">P9</td><td style="border:1px solid #999;padding:3px 8px;">Nickel Alloy Steel (3.5% Ni)</td><td style="border:1px solid #999;padding:3px 8px;">SA203 Gr.D/E (Cryogenic)</td></tr>
+                                <tr><td style="border:1px solid #999;padding:3px 8px;">P10</td><td style="border:1px solid #999;padding:3px 8px;">Duplex Stainless Steel</td><td style="border:1px solid #999;padding:3px 8px;">SA240 S31803 (2205)</td></tr>
+                                <tr><td style="border:1px solid #999;padding:3px 8px;">P11</td><td style="border:1px solid #999;padding:3px 8px;">High Strength Low Alloy</td><td style="border:1px solid #999;padding:3px 8px;">SA517 (T1 Steel)</td></tr>
+                            </table>
+                            <p><strong>Group Number Distinction:</strong> Within P-No. 1, SA516-70 is Group 2 and SA106-B is Group 1. For standard service (no impact testing), Groups 1 and 2 are interchangeable. For low-temperature/lethal service requiring impact testing, Group 2 qualifies for both Groups 1 and 2.</p>
+                            <p><strong>Thickness Range:</strong> Test coupon thickness T qualifies 1.5mm to 2T (for T &lt; 19mm) or 5mm to 2T (for T &ge; 19mm).</p>
+                            <p><strong>Material Options:</strong> SA516 Gr.70, SA106 Gr.B, SA283 Gr.C, S275JR, BS3059, SA240 304, SA312 TP304</p>
+                            <div class="doc-upload-area">
+                                <button class="doc-upload-btn" onclick="uploadDocument('wps-base')">Upload Material Spec</button>
+                                <div class="doc-list" id="wps-base-docs"></div>
+                                <input type="file" id="wps-base-doc-input" class="file-input-hidden" accept=".pdf,.doc,.docx" onchange="addDocument('wps-base', this)">
+                            </div>
+                        </div>
+
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Specification, type & grade:</span><div class="form-field"><select id="base_metal_spec" class="material-select"><option>SA516 GR.70</option><option>SA106 GR.B</option><option>SA283 GR.C</option><option>BS EN10025 S275JR</option><option>BS3059 PART 2</option><option>SA240 GR.304</option><option>SA312 TP304</option></select></div></div>
+                            <div class="form-row"><span class="form-label">To Specification, type & grade:</span><div class="form-field"><select id="base_metal_grade" class="material-select"><option>SA516 GR.70</option><option>SA106 GR.B</option><option>SA283 GR.C</option><option>BS EN10025 S275JR</option><option>BS3059 PART 2</option><option>SA240 GR.304</option><option>SA312 TP304</option></select></div></div>
+                            <div class="form-row"><span class="form-label">FROM P-No. & GROUP-No.:</span><div class="form-field"><input type="text" id="group_number" placeholder="P1 Gr.1"></div></div>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Thickness Range - Groove(mm):</span><div class="form-field"><input type="text" id="thickness_range" placeholder="1.5 - 200"></div></div>
+                            <div class="form-row"><span class="form-label">Pipe Diameter Range(mm):</span><div class="form-field"><input type="text" id="diameter_range" placeholder="All"></div></div>
+                            <div class="form-row"><span class="form-label">To P-No. & GROUP-No.:</span><div class="form-field"><input type="text" id="to_group_number" placeholder="P1 Gr.1"></div></div>
+                        </div>
+
+                        <!-- FILLER METALS Section with Reference Note -->
+                        <div class="section-header" onclick="toggleReference('wps-filler-ref')">
+                            <span>FILLER METALS(QW-404) <span class="help-badge">Click for help</span></span>
+                            <span class="toggle-icon" id="wps-filler-icon">▼</span>
+                        </div>
+                        <div class="reference-note" id="wps-filler-ref">
+                            <h4><span class="code-ref">ASME IX QW-404</span> Filler Metal Reference</h4>
+                            <ul>
+                                <li><strong>F-Number:</strong> Electrode classification grouping (1-6 for steel)</li>
+                                <li><strong>A-Number:</strong> Chemical composition grouping (1-12)</li>
+                                <li><strong>E7018:</strong> F-No.4, A-No.1 - Low hydrogen, all position</li>
+                                <li><strong>E6010:</strong> F-No.3, A-No.1 - Cellulosic, deep penetration</li>
+                            </ul>
+                            <div class="doc-upload-area">
+                                <button class="doc-upload-btn" onclick="uploadDocument('wps-filler')">Upload Filler Metal Spec</button>
+                                <div class="doc-list" id="wps-filler-docs"></div>
+                                <input type="file" id="wps-filler-doc-input" class="file-input-hidden" accept=".pdf,.doc,.docx" onchange="addDocument('wps-filler', this)">
+                            </div>
+                        </div>
+
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Specification No. (SFA):</span><div class="form-field"><input type="text" id="aws_spec" value="AWS A5.1"></div></div>
+                            <div class="form-row"><span class="form-label">AWS Classification:</span><div class="form-field"><input type="text" id="aws_class" placeholder="E7018"></div></div>
+                            <div class="form-row"><span class="form-label">F-Number:</span><div class="form-field"><input type="text" id="f_number" placeholder="4"></div></div>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">A-Number:</span><div class="form-field"><input type="text" id="a_number" placeholder="1"></div></div>
+                            <div class="form-row"><span class="form-label">Filler Size (Diameter)(mm):</span><div class="form-field"><input type="text" id="electrode_diameter" placeholder="2.5 - 4.0"></div></div>
+                            <div class="form-row"><span class="form-label">Electrode-Flux (class):</span><div class="form-field"><input type="text" id="electrode_flux" placeholder="N/A"></div></div>
+                        </div>
+                    </div>
+
+                    <!-- PAGE 2 -->
+                    <div class="pdf-page" id="wps-page2">
+                        <!-- POSITION Section -->
+                        <div class="section-header" onclick="toggleReference('wps-position-ref')">
+                            <span>POSITION(QW-405) <span class="help-badge">Click for help</span></span>
+                            <span class="toggle-icon" id="wps-position-icon">▼</span>
+                        </div>
+                        <div class="reference-note" id="wps-position-ref">
+                            <h4><span class="code-ref">ASME IX QW-405</span> Position Reference</h4>
+                            <ul>
+                                <li><strong>1G/1F:</strong> Flat position - easiest, highest deposition</li>
+                                <li><strong>2G/2F:</strong> Horizontal - for groove and fillet welds</li>
+                                <li><strong>3G/3F:</strong> Vertical - progression (uphill/downhill) must be specified</li>
+                                <li><strong>4G/4F:</strong> Overhead - most difficult position</li>
+                                <li><strong>6G:</strong> Pipe fixed at 45° - qualifies all positions</li>
+                            </ul>
+                        </div>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item"><input type="checkbox" id="wps_pos_flat" checked> <label>Flat (1G/1F)</label></div>
+                            <div class="checkbox-item"><input type="checkbox" id="wps_pos_horizontal" checked> <label>Horizontal (2G/2F)</label></div>
+                            <div class="checkbox-item"><input type="checkbox" id="wps_pos_vertical" checked> <label>Vertical (3G/3F)</label></div>
+                            <div class="checkbox-item"><input type="checkbox" id="wps_pos_overhead" checked> <label>Overhead (4G/4F)</label></div>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Welding Progression:</span><div class="form-field"><select id="welding_progression"><option>Uphill</option><option>Downhill</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Position(s) of Groove:</span><div class="form-field"><select id="position_groove"><option>1G</option><option>2G</option><option>3G</option><option>4G</option><option>6G</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Position(s) of Fillet:</span><div class="form-field"><select id="position_fillet"><option>1F</option><option>2F</option><option>3F</option><option>4F</option><option>ALL</option></select></div></div>
+                        </div>
+
+                        <!-- PREHEAT Section -->
+                        <div class="section-header" onclick="toggleReference('wps-preheat-ref')">
+                            <span>PREHEAT & INTERPASS TEMPERATURE(QW-409) <span class="help-badge">Click for help</span></span>
+                            <span class="toggle-icon" id="wps-preheat-icon">▼</span>
+                        </div>
+                        <div class="reference-note" id="wps-preheat-ref">
+                            <h4><span class="code-ref">ASME IX QW-406</span> Preheat Reference</h4>
+                            <ul>
+                                <li><strong>Preheat:</strong> Minimum temperature before welding starts</li>
+                                <li><strong>Interpass:</strong> Maximum temperature between weld passes</li>
+                                <li>Carbon steel: Preheat 10-50°C, Interpass max 290-315°C</li>
+                                <li>Low hydrogen electrodes may require higher preheat for thick sections</li>
+                            </ul>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Preheat Temp. Min. °C:</span><div class="form-field"><input type="text" id="preheat_min" placeholder="10"></div></div>
+                            <div class="form-row"><span class="form-label">Interpass Temp. Max. °C:</span><div class="form-field"><input type="text" id="interpass_max" placeholder="290"></div></div>
+                            <div class="form-row"><span class="form-label">Preheat Maintenance:</span><div class="form-field"><input type="text" id="preheat_maintenance" value="Continuous"></div></div>
+                        </div>
+
+                        <!-- ELECTRICAL Section -->
+                        <div class="section-header" onclick="toggleReference('wps-electrical-ref')">
+                            <span>ELECTRICAL CHARACTERISTICS(QW-409) <span class="help-badge">Click for help</span></span>
+                            <span class="toggle-icon" id="wps-electrical-icon">▼</span>
+                        </div>
+                        <div class="reference-note" id="wps-electrical-ref">
+                            <h4><span class="code-ref">ASME IX QW-409</span> Electrical Reference</h4>
+                            <ul>
+                                <li><strong>DC Reverse (EP):</strong> Electrode Positive - deeper penetration</li>
+                                <li><strong>DC Straight (EN):</strong> Electrode Negative - higher deposition rate</li>
+                                <li><strong>AC:</strong> Alternating Current - for specific electrodes</li>
+                            </ul>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Current:</span><div class="form-field"><select id="current_type"><option>DC</option><option>AC</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Polarity:</span><div class="form-field"><select id="polarity"><option>Reverse (EP)</option><option>Straight (EN)</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Amps (range):</span><div class="form-field"><input type="text" id="amps_range" placeholder="55-150"></div></div>
+                        </div>
+
+                        <!-- TECHNIQUE Section -->
+                        <div class="section-header" onclick="toggleReference('wps-technique-ref')">
+                            <span>TECHNIQUE(QW-410) <span class="help-badge">Click for help</span></span>
+                            <span class="toggle-icon" id="wps-technique-icon">▼</span>
+                        </div>
+                        <div class="reference-note" id="wps-technique-ref">
+                            <h4>Welding Technique Guidelines</h4>
+                            <ul>
+                                <li><strong>Stringer:</strong> Straight bead, no oscillation</li>
+                                <li><strong>Weave:</strong> Side-to-side oscillation, max width 3x electrode diameter</li>
+                                <li><strong>Travel Speed:</strong> Typically 100-250 mm/min for SMAW</li>
+                            </ul>
+                        </div>
+                        <div class="table-header" style="grid-template-columns:1fr 1fr 1.5fr 1fr 1fr 1fr">
+                            <span>Pass</span><span>Process</span><span>Filler Metal</span><span>Dia(mm)</span><span>Current(A)</span><span>Voltage(V)</span>
+                        </div>
+                        <div class="table-row" style="grid-template-columns:1fr 1fr 1.5fr 1fr 1fr 1fr">
+                            <input value="Root"><input value="SMAW"><input placeholder="E7018"><input placeholder="2.5"><input placeholder="90-120"><input placeholder="20-24">
+                        </div>
+                        <div class="table-row" style="grid-template-columns:1fr 1fr 1.5fr 1fr 1fr 1fr">
+                            <input value="Fill"><input value="SMAW"><input placeholder="E7018"><input placeholder="3.2"><input placeholder="130-180"><input placeholder="22-28">
+                        </div>
+                        <div class="table-row" style="grid-template-columns:1fr 1fr 1.5fr 1fr 1fr 1fr">
+                            <input value="Cap"><input value="SMAW"><input placeholder="E7018"><input placeholder="3.2"><input placeholder="130-180"><input placeholder="22-28">
+                        </div>
+                        <div class="grid-2" style="margin-top:15px">
+                            <div class="form-row"><span class="form-label">Stringer/Weave:</span><div class="form-field"><select id="bead_type"><option>Stringer</option><option>Weave</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Initial/Interpass Cleaning:</span><div class="form-field"><input type="text" id="cleaning_method" value="Wire brush, chip, grind"></div></div>
+                        </div>
+
+                        <!-- PWHT Section -->
+                        <div class="section-header" onclick="toggleReference('wps-pwht-ref')">
+                            <span>POSTWELD HEAT TREATMENT(QW-407)<span class="help-badge">Click for help</span></span>
+                            <span class="toggle-icon" id="wps-pwht-icon">▼</span>
+                        </div>
+                        <div class="reference-note" id="wps-pwht-ref">
+                            <h4><span class="code-ref">ASME IX QW-407</span> PWHT Reference</h4>
+                            <ul>
+                                <li>PWHT required for thickness > 32mm (ASME VIII) or per service conditions</li>
+                                <li>Typical: 600-650°C, hold time 1 hour per 25mm thickness</li>
+                                <li>Heating/cooling rates: max 220°C/hr for P1 materials</li>
+                            </ul>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-row"><span class="form-label">PWHT:</span><div class="form-field"><select id="pwht_required"><option>No</option><option>Yes</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Temperature Range °C:</span><div class="form-field"><input type="text" id="pwht_temp" placeholder="620"></div></div>
+                        </div>
+
+                        <div class="section-header">NOTES</div>
+                        <div class="form-field"><textarea id="wps_notes" rows="2">1. Prior to welding, surfaces shall be clean and free from paint, oil, rust, scale, slag, grease.</textarea></div>
+
+                        <div class="signature-section">
+                            <div class="signature-title">SIGNATURES</div>
+                            <div class="signature-grid">
+                                <div class="signature-item"><strong>WRITTEN BY</strong><br><br><input type="text" id="wps_written_by" placeholder="Name"><br><small>Date: <input type="date" id="wps_written_date"></small></div>
+                                <div class="signature-item"><strong>VERIFIED BY</strong><br><br><input type="text" id="wps_verified_by" placeholder="Name"><br><small>Date: <input type="date" id="wps_verified_date"></small></div>
+                                <div class="signature-item"><strong>APPROVED BY</strong><br><br><input type="text" id="wps_approved_by" placeholder="Name"><br><small>Date: <input type="date" id="wps_approved_date"></small></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="saveWPS()">Save WPS</button>
+                        <button class="btn btn-success" onclick="generatePDF('wps')">Generate PDF</button>
+                        <button class="btn btn-warning" onclick="clearWPSForm()">Clear Form</button>
+                    </div>
+                </div>
+                <div class="records-section"><h3>SAVED WPS RECORDS</h3><div id="wps_records_list"></div></div>
+            </div>
+
+
+            <!-- ==================== PQR TAB - FIXED ==================== -->
+            <div id="pqr" class="tab-content">
+                <div class="aws-form" id="pqr-form">
+                    <!-- PAGE 1 -->
+                    <div class="pdf-page" id="pqr-page1">
+                        <div class="form-title">PROCEDURE QUALIFICATION RECORD (PQR)</div>
+                        <div class="standard-selection">
+                            <select id="pqr_standard">
+                                <option value="AWS D1.1">AWS D1.1/D1.1M:2020</option>
+                                <option value="ASME IX">QW-201.2 ASME SECTION IX BOILER & PRESSURE VESSEL CODE</option>
+                                <option value="BS EN ISO 15614-1">BS EN ISO 15614-1</option>
+                                <option value="ASME IX / BS EN ISO">ASME IX / BS EN ISO</option>
+                            </select>
+                        </div>
+                        <div class="company-header-box">
+                            <div class="company-info">
+                                <input type="text" id="pqr_company_name" class="company-name-input" value="INLEX CORPORATION SDN. BHD.">
+                                <br><input type="text" id="pqr_certification" class="certification-input" value="Certified Welding Fabricator">
+                            </div>
+                            <div class="revision-box">
+                                PQR No. <input type="text" id="pqr_number" style="width:130px" placeholder="PQR-XXX"><br>
+                                Date: <input type="date" id="pqr_date" style="width:130px">
+                            </div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-row"><span class="form-label">Welding Process:</span><div class="form-field"><select id="pqr_process"><option>SMAW</option><option>GTAW</option><option>GMAW</option><option>FCAW</option><option>SAW</option></select></div></div>
+                            <div class="form-row"><span class="form-label">WPS No. Qualified:</span><div class="form-field"><input type="text" id="pqr_wps_qualified" placeholder="WPS-XXX"></div></div>
+                        </div>
+                       <!-- PQR TEST COUPON Section -->
+                        <div class="section-header" onclick="toggleSection('pqr-coupon-ref')">
+                            <span>TEST COUPON DETAILS <span class="help-badge">Click for help</span></span>
+                            <span class="toggle-icon" id="pqr-coupon-icon">▼</span>
+                        </div>
+                        <div class="reference-note" id="pqr-coupon-ref">
+                            <h4><span class="code-ref">ASME IX QW-200</span> Test Coupon Requirements</h4>
+                            <ul>
+                                <li>Test coupon thickness determines qualified range</li>
+                                <li>One coupon qualifies range: 1.5mm to 2T (T&lt;19mm)</li>
+                            </ul>
+                        </div>
+
+                        <div class="photo-grid-2">
+                            <div class="photo-placeholder-box" id="pqr-photo1-container">
+                                <div style="font-size:28px"></div><strong>BEFORE WELDING</strong>
+                                <img id="pqr-photo1-preview" class="photo-preview" style="display:none">
+                                <input type="file" id="pqr-photo1" class="file-input-hidden" accept="image/*" onchange="previewImage(this,'pqr-photo1-preview','pqr-photo1-container')">
+                                <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+                                    <button class="photo-action-btn" onclick="document.getElementById('pqr-photo1').click()">Upload Image</button>
+                                    <button class="joint-lib-btn" onclick="openJointLibrary('pqr-photo1')">Joint Library</button>
+                                </div>
+                            </div>
+                            <div class="photo-placeholder-box" id="pqr-photo2-container">
+                                <div style="font-size:28px"></div><strong>AFTER WELDING</strong>
+                                <img id="pqr-photo2-preview" class="photo-preview" style="display:none">
+                                <input type="file" id="pqr-photo2" class="file-input-hidden" accept="image/*" onchange="previewImage(this,'pqr-photo2-preview','pqr-photo2-container')">
+                                <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+                                    <button class="photo-action-btn" onclick="document.getElementById('pqr-photo2').click()">Upload Image</button>
+                                    <button class="joint-lib-btn" onclick="openJointLibrary('pqr-photo2')">Joint Library</button>
+                                </div>
+                            </div>
+                        </div>
+
+            <!-- PQR BASE METALS Section -->
+                        <div class="section-header" onclick="toggleSection('pqr-base-ref')">
+                            <span>BASE METALS (QW-403) <span class="help-badge">Click for help</span></span>
+                            <span class="toggle-icon" id="pqr-base-icon">▼</span>
+                        </div>
+                        <div class="reference-note" id="pqr-base-ref">
+                            <h4><span class="code-ref">ASME IX QW-403</span> Base Metal Reference</h4>
+                            <p><strong>Material Options:</strong> SA516 Gr.70, SA106 Gr.B, SA283 Gr.C, S275JR, BS3059, SA240 304, SA312 TP304</p>
+                        </div>
+                         <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Base Metal Spec:</span><div class="form-field"><select id="pqr_base_metal" class="material-select"><option value="">--Select--</option><option>SA516 GR.70</option><option>SA106 GR.B</option><option>SA283 GR.C</option><option>BS EN10025 S275JR</option><option>BS3059 PART 2</option><option>SA240 GR.304</option><option>SA312 TP304</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Thickness (mm):</span><div class="form-field"><input type="text" id="pqr_thickness" placeholder="9.5"></div></div>
+                            <div class="form-row"><span class="form-label">P-No. / Group No.:</span><div class="form-field"><input type="text" id="pqr_p_number" placeholder="P1 Gr.1"></div></div>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Diameter (mm):</span><div class="form-field"><input type="text" id="pqr_diameter" placeholder="NIL"></div></div>
+                            <div class="form-row"><span class="form-label">Other:</span><div class="form-field"><input type="text" id="pqr_base_other" placeholder="NIL"></div></div>
+                        </div>
+                        <!-- PQR FILLER METALS Section -->
+                        <div class="section-header" onclick="toggleSection('pqr-filler-ref')">
+                            <span>FILLER METALS (QW-404) <span class="help-badge">Click for help</span></span>
+                            <span class="toggle-icon" id="pqr-filler-icon">▼</span>
+                        </div>
+                        <div class="reference-note" id="pqr-filler-ref">
+                            <h4><span class="code-ref">ASME IX QW-404</span> Filler Metal Requirements</h4>
+                            <ul><li>F-Number and A-Number must match WPS</li></ul>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Filler Metal Spec:</span><div class="form-field"><input type="text" id="pqr_filler_spec" value="AWS A5.1"></div></div>
+                            <div class="form-row"><span class="form-label">AWS Classification:</span><div class="form-field"><input type="text" id="pqr_filler_class" placeholder="E7018"></div></div>
+                            <div class="form-row"><span class="form-label">F-No. / A-No.:</span><div class="form-field"><input type="text" id="pqr_f_number" placeholder="4 / 1"></div></div>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Filler Size (mm):</span><div class="form-field"><input type="text" id="pqr_filler_size" value="3.2"></div></div>
+                            <div class="form-row"><span class="form-label">Deposited Weld Metal (mm):</span><div class="form-field"><input type="text" id="pqr_deposited_weld" placeholder="3.0"></div></div>
+                            <div class="form-row"><span class="form-label">Other:</span><div class="form-field"><input type="text" id="pqr_filler_other" placeholder="NIL"></div></div>
+                        </div>
+                        <!-- PQR POSITION Section -->
+                        <div class="section-header" onclick="toggleSection('pqr-position-ref')">
+                            <span>POSITION <span class="help-badge">Click for help</span></span>
+                            <span class="toggle-icon" id="pqr-position-icon">▼</span>
+                        </div>
+                        <div class="reference-note" id="pqr-position-ref">
+                            <h4><span class="code-ref">ASME IX QW-405</span> Position Reference</h4>
+                            <ul><li><strong>6G:</strong> Pipe fixed at 45° - qualifies all positions</li></ul>
+                        </div>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item"><input type="checkbox" id="pqr_pos_flat" checked> <label>Flat (1G/1F)</label></div>
+                            <div class="checkbox-item"><input type="checkbox" id="pqr_pos_horizontal" checked> <label>Horizontal (2G/2F)</label></div>
+                            <div class="checkbox-item"><input type="checkbox" id="pqr_pos_vertical" checked> <label>Vertical (3G/3F)</label></div>
+                            <div class="checkbox-item"><input type="checkbox" id="pqr_pos_overhead" checked> <label>Overhead (4G/4F)</label></div>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Position of Groove:</span><div class="form-field"><select id="pqr_position_groove"><option>6G</option><option>1G</option><option>2G</option><option>3G</option><option>4G</option><option>5G</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Weld Progression:</span><div class="form-field"><select id="pqr_weld_progression"><option>UPHILL</option><option>DOWNHILL</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Other:</span><div class="form-field"><input type="text" id="pqr_position_other" placeholder="NIL"></div></div>
+                        </div>
+                        <div class="section-header">PREHEAT (QW-406)</div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Preheat Temp (°C):</span><div class="form-field"><input type="text" id="pqr_preheat_temp" value="NIL"></div></div>
+                            <div class="form-row"><span class="form-label">Interpass Temp (°C):</span><div class="form-field"><input type="text" id="pqr_interpass_temp" placeholder="NIL"></div></div>
+                            <div class="form-row"><span class="form-label">Other:</span><div class="form-field"><input type="text" id="pqr_preheat_other" placeholder="NIL"></div></div>
+                        </div>
+                        <div class="section-header">GAS COMPOSITION (QW-408)</div>
+                        <div class="table-header" style="grid-template-columns:1fr 1fr 1fr 1fr"><span>Field</span><span>Gas</span><span>Mixture</span><span>Flow Rate</span></div>
+                        <div class="table-row" style="grid-template-columns:1fr 1fr 1fr 1fr"><input value="Shielding"><input value="NIL"><input placeholder="NIL"><input placeholder="NIL"></div>
+                        <div class="table-row" style="grid-template-columns:1fr 1fr 1fr 1fr"><input value="Trailing"><input value="NIL"><input placeholder="NIL"><input placeholder="NIL"></div>
+                        <div class="table-row" style="grid-template-columns:1fr 1fr 1fr 1fr"><input value="Backing"><input value="NIL"><input placeholder="NIL"><input placeholder="NIL"></div>
+
+                        <div class="section-header">ELECTRICAL CHARACTERISTICS (QW-409)</div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Current:</span><div class="form-field"><select id="pqr_current_type"><option>DC</option><option>AC</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Polarity:</span><div class="form-field"><select id="pqr_polarity"><option>Reverse (EP)</option><option>Straight (EN)</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Amps (range):</span><div class="form-field"><input type="text" id="pqr_amps_range" placeholder="55-150"></div></div>
+                        </div>
+                        <div class="section-header">TECHNIQUE (QW-410)</div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Travel Speed (mm/min):</span><div class="form-field"><select id="pqr_travel_speed"><option>8-16</option><option>10-20</option></select></div></div>
+                            <div class="form-row"><span class="form-label">String/Weave:</span><div class="form-field"><select id="pqr_bead_type"><option>STRING</option><option>WEAVE & STRING</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Multi/Single Pass:</span><div class="form-field"><input type="text" id="pqr_pass_type" value="MULTIPLE"></div></div>
+                        </div>
+                        <div class="section-header">PWHT (QW-407)</div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Temperature (°C):</span><div class="form-field"><select id="pqr_pwht_temp"><option>NIL</option><option>620</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Time (hr):</span><div class="form-field"><select id="pqr_pwht_time"><option>NIL</option><option>1</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Other:</span><div class="form-field"><input type="text" id="pqr_pwht_other" placeholder="NIL"></div></div>
+                        </div>
+                        <div class="section-header">TENSILE TEST RESULTS (QW-150)</div>
+                        <div class="table-header" style="grid-template-columns:0.8fr 0.8fr 0.8fr 0.8fr 1fr 1fr 1.2fr"><span>Specimen</span><span>Width</span><span>Thick</span><span>Area</span><span>Load</span><span>Stress</span><span>Fracture</span></div>
+                        <div class="table-row" style="grid-template-columns:0.8fr 0.8fr 0.8fr 0.8fr 1fr 1fr 1.2fr"><input value="T1"><input placeholder="1.5"><input placeholder="0.375"><input placeholder="0.5625"><input placeholder="32500"><input placeholder="57800"><input placeholder="Base Metal"></div>
+                        <div class="table-row" style="grid-template-columns:0.8fr 0.8fr 0.8fr 0.8fr 1fr 1fr 1.2fr"><input value="T2"><input placeholder="1.5"><input placeholder="0.375"><input placeholder="0.5625"><input placeholder="33000"><input placeholder="58700"><input placeholder="Base Metal"></div>
+                    </div>
+
+                    <!-- PAGE 2 -->
+                    <div class="pdf-page" id="pqr-page2">
+                        <div class="section-header">GUIDED BEND TEST RESULTS (QW-160)</div>
+                        <div class="table-header" style="grid-template-columns:0.8fr 1.2fr 0.8fr 2fr"><span>Specimen</span><span>Type</span><span>Result</span><span>Remarks</span></div>
+                        <div class="table-row" style="grid-template-columns:0.8fr 1.2fr 0.8fr 2fr"><input value="B1"><input value="Root Bend"><select><option>Pass</option><option>Fail</option></select><input placeholder=""></div>
+                        <div class="table-row" style="grid-template-columns:0.8fr 1.2fr 0.8fr 2fr"><input value="B2"><input value="Root Bend"><select><option>Pass</option><option>Fail</option></select><input placeholder=""></div>
+                        <div class="table-row" style="grid-template-columns:0.8fr 1.2fr 0.8fr 2fr"><input value="B3"><input value="Face Bend"><select><option>Pass</option><option>Fail</option></select><input placeholder=""></div>
+                        <div class="table-row" style="grid-template-columns:0.8fr 1.2fr 0.8fr 2fr"><input value="B4"><input value="Face Bend"><select><option>Pass</option><option>Fail</option></select><input placeholder=""></div>
+
+                        <div class="section-header">TOUGHNESS TEST RESULTS (QW-170)</div>
+                        <div class="table-header" style="grid-template-columns:1fr 1.5fr 1fr 1.5fr"><span>Specimen</span><span>Notch Location</span><span>Notch Type</span><span>Test Temp (°C)</span></div>
+                        <div class="table-row" style="grid-template-columns:1fr 1.5fr 1fr 1.5fr"><input value="1 TO 3"><input value="BASE METAL"><input value="V"><input placeholder="-29"></div>
+                        <div class="table-row" style="grid-template-columns:1fr 1.5fr 1fr 1.5fr"><input value="4 TO 6"><input value="WELD METAL"><input value="V"><input placeholder="-29"></div>
+                        <div class="table-row" style="grid-template-columns:1fr 1.5fr 1fr 1.5fr"><input value="7 TO 9"><input value="HAZ"><input value="V"><input placeholder="-29"></div>
+
+                        <div class="section-header">TOUGHNESS TEST VALUES</div>
+                        <div class="table-header" style="grid-template-columns:1fr 1fr 1fr 1fr 1fr"><span>Specimen</span><span>Value 1 (J)</span><span>Value 2 (J)</span><span>Value 3 (J)</span><span>Average (J)</span></div>
+                        <div class="table-row" style="grid-template-columns:1fr 1fr 1fr 1fr 1fr"><input value="1-3 (BM)"><input placeholder=""><input placeholder=""><input placeholder=""><input placeholder=""></div>
+                        <div class="table-row" style="grid-template-columns:1fr 1fr 1fr 1fr 1fr"><input value="4-6 (WM)"><input placeholder=""><input placeholder=""><input placeholder=""><input placeholder=""></div>
+                        <div class="table-row" style="grid-template-columns:1fr 1fr 1fr 1fr 1fr"><input value="7-9 (HAZ)"><input placeholder=""><input placeholder=""><input placeholder=""><input placeholder=""></div>
+
+                        <div class="section-header">FILLET WELD TEST</div>
+                        <div class="grid-2">
+                            <div class="form-row"><span class="form-label">Result Satisfactory:</span><div class="form-field"><select id="pqr_fillet_satisfactory"><option>YES</option><option>NO</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Penetration into Parent Metal:</span><div class="form-field"><select id="pqr_penetration"><option>YES</option><option>NO</option></select></div></div>
+                        </div>
+                        <div class="form-row"><span class="form-label">Macro Result:</span><div class="form-field"><input type="text" id="pqr_macro_result" placeholder="Acceptable"></div></div>
+                        <div class="form-row"><span class="form-label">Type of Test:</span><div class="form-field"><input type="text" id="pqr_test_type" placeholder="Fillet Weld Break Test"></div></div>
+                        <div class="form-row"><span class="form-label">Deposit Analysis:</span><div class="form-field"><input type="text" id="pqr_deposit_analysis" placeholder="NIL"></div></div>
+
+                        <div class="section-header">QUALIFICATION RESULTS</div>
+                        <div class="form-row"><span class="form-label">Welder Name:</span><div class="form-field"><input type="text" id="pqr_welder_name" placeholder="Welder Name"></div></div>
+                        <div class="form-row"><span class="form-label">Test Conducted by:</span><div class="form-field"><input type="text" id="pqr_tested_by_lab" placeholder="Lab/Person Name"></div></div>
+                        <div class="form-row"><span class="form-label">Laboratory Test No:</span><div class="form-field"><input type="text" id="pqr_lab_test_no" placeholder="LAB-XXX"></div></div>
+                        <div class="form-row"><span class="form-label">Qualification Status:</span><div class="form-field"><select id="pqr_status"><option>Qualified</option><option>Not Qualified</option></select></div></div>
+                        <div class="form-row"><span class="form-label">Remarks:</span><div class="form-field"><textarea id="pqr_remarks" rows="2"></textarea></div></div>
+
+                        <div class="signature-section">
+                            <div class="signature-title">SIGNATURES</div>
+                            <div class="signature-grid">
+                                <div class="signature-item"><strong>WRITTEN BY</strong><br><br><input type="text" id="pqr_written_by" placeholder="Name"><br><small>Date: <input type="date" id="pqr_written_date"></small></div>
+                                <div class="signature-item"><strong>VERIFIED BY</strong><br><br><input type="text" id="pqr_verified_by" placeholder="Name"><br><small>Date: <input type="date" id="pqr_verified_date"></small></div>
+                                <div class="signature-item"><strong>APPROVED BY</strong><br><br><input type="text" id="pqr_approved_by" placeholder="Name"><br><small>Date: <input type="date" id="pqr_approved_date"></small></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="btn-group" id="pqr-buttons">
+                        <button class="btn btn-primary" onclick="savePQR()">Save PQR</button>
+                        <button class="btn btn-success" onclick="generatePDF('pqr')">Generate PDF</button>
+                        <button class="btn btn-warning" onclick="clearPQRForm()">Clear Form</button>
+                    </div>
+                </div>
+                <div class="records-section"><h3>SAVED PQR RECORDS</h3><div id="pqr_records_list"></div></div>
+            </div>
+
+            <!-- WQT TAB -->
+            <div id="wqt" class="tab-content">
+                <div class="aws-form" id="wqt-form">
+                    <div class="pdf-page" id="wqt-page1">
+                        <div class="form-title">WELDER PERFORMANCE QUALIFICATION (WPQ)</div>
+                        <div class="standard-selection">
+                            <select id="wqt_standard">
+                                <option>AWS D1.1/D1.1M:2020</option><option>QW-301 ASME SECTION IX BOILER & PRESSURE VESSEL CODE</option><option>BS EN ISO 9606-1</option><option>ASME IX / BS EN ISO</option>
+                            </select>
+                        </div>
+                        <div class="company-header-box">
+                            <div class="company-info"><input type="text" id="wqt_company_name" class="company-name-input" value="INLEX CORPORATION SDN. BHD."><br><input type="text" id="wqt_certification" class="certification-input" value="Certified Welding Fabricator"></div>
+                            <div class="revision-box">WPQ No. <input type="text" id="wpq_number" style="width:130px" placeholder="WPQ-XXX"><br>Date: <input type="date" id="wpq_date"></div>
+                        </div>
+                         <!-- WQT WELDER Section -->
+                        <div class="section-header" onclick="toggleSection('wqt-welder-ref')">
+                            <span>WELDER IDENTIFICATION <span class="help-badge">Click for help</span></span>
+                            <span class="toggle-icon" id="wqt-welder-icon">▼</span>
+                        </div>
+                        <div class="reference-note" id="wqt-welder-ref">
+                            <h4><span class="code-ref">ASME IX QW-300</span> Welder Qualification</h4>
+                            <p><strong>Validity:</strong> Qualification valid for 6 months if the process is not used (per QW-322.1).</p>
+                            <p><strong>Qualification Requirements for This Project:</strong></p>
+                            <table style="width:90%;border-collapse:collapse;margin:8px 0;">
+                                <tr><td style="border:1px solid #999;padding:3px 8px;font-weight:bold;">Requirement</td><td style="border:1px solid #999;padding:3px 8px;font-weight:bold;">Criteria</td></tr>
+                                <tr><td style="border:1px solid #999;padding:3px 8px;">Base Material Qualified</td><td style="border:1px solid #999;padding:3px 8px;">P-Number 1 (Carbon Steel)</td></tr>
+                                <tr><td style="border:1px solid #999;padding:3px 8px;">Filler Metal (F-Number)</td><td style="border:1px solid #999;padding:3px 8px;">F3 (E6010) and F4 (E7018)</td></tr>
+                                <tr><td style="border:1px solid #999;padding:3px 8px;">Thickness Range (8.01mm Pipe)</td><td style="border:1px solid #999;padding:3px 8px;">1.5mm Min / 16.0mm Max</td></tr>
+                                <tr><td style="border:1px solid #999;padding:3px 8px;">Thickness Range (12.7mm Plate)</td><td style="border:1px solid #999;padding:3px 8px;">3.0mm Min / 25.4mm Max</td></tr>
+                                <tr><td style="border:1px solid #999;padding:3px 8px;">Position (6G Test)</td><td style="border:1px solid #999;padding:3px 8px;">All Positions (Flat, Horizontal, Vertical, Overhead)</td></tr>
+                                <tr><td style="border:1px solid #999;padding:3px 8px;">Position (3G Plate Test)</td><td style="border:1px solid #999;padding:3px 8px;">Flat &amp; Vertical Only</td></tr>
+                                <tr><td style="border:1px solid #999;padding:3px 8px;">Backing</td><td style="border:1px solid #999;padding:3px 8px;">Open root qualifies for both open root and backing strip welds</td></tr>
+                                <tr><td style="border:1px solid #999;padding:3px 8px;">Validity Period</td><td style="border:1px solid #999;padding:3px 8px;">6 months if process not used (QW-322.1)</td></tr>
+                            </table>
+                            <p><strong>Welder Identification / Stamp Procedure:</strong></p>
+                            <ul>
+                                <li>Each welder assigned a unique symbol (e.g. W-101, JS-04) recorded on Welder Qualification Log</li>
+                                <li>Low-stress die stamp: Prohibited on P1 material under 6mm unless stress relieved</li>
+                                <li>Paint marker/ink: Required for 8.01mm SA106 pipe (50mm from weld edge)</li>
+                                <li>Hard stamp (dot peen): Allowed on 12.7mm plate (SA516-70) if approved by Engineering</li>
+                            </ul>
+                            <p><strong>Joint Traceability:</strong> Weld Map, Fit-Up Report, and Daily Weld Log must be maintained for pressure-retaining welds.</p>
+                            <p><strong>Disqualification:</strong> Failed NDT (re-test required), expired continuity (>6 months, re-weld 6G coupon), or change in essential variable.</p>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Welder Name:</span><div class="form-field"><input type="text" id="welder_name" placeholder="John Smith"></div></div>
+                 <div class="form-row"><span class="form-label">Identity Card No.:</span><div class="form-field"><input type="text" id="card_no" placeholder="731006086351"></div></div>
+                            <div class="form-row"><span class="form-label">Welder ID/Stamp No.:</span><div class="form-field"><input type="text" id="welder_stamp" placeholder="W-1234"></div></div>
+                        </div>
+                        <!-- WQT TEST DETAILS Section -->
+                        <div class="section-header" onclick="toggleSection('wqt-test-ref')">
+                            <span>DETAILS QUALIFICATION <span class="help-badge">Click for help</span></span>
+                            <span class="toggle-icon" id="wqt-test-icon">▼</span>
+                        </div>
+                        <div class="reference-note" id="wqt-test-ref">
+                            <h4><span class="code-ref">ASME IX QW-304</span> Test Requirements</h4>
+                            <ul><li>Visual inspection required before mechanical tests</li></ul>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Welding Process(s) Used:</span><div class="form-field"><select id="wpq_process"><option>SMAW</option><option>GTAW</option><option>GMAW</option><option>FCAW</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Base Metal:</span><div class="form-field"><select id="wpq_base_metal" class="material-select"><option>SA516 GR.70</option><option>SA106 GR.B</option><option>SA283 GR.C</option><option>BS EN10025 S275JR</option><option>BS3059 PART 2</option><option>SA240 GR.304</option><option>SA312 TP304</option></select></div></div>
+                            <div class="form-row"><span class="form-label">Thickness (mm):</span><div class="form-field"><input type="text" id="wpq_thickness" placeholder="12.7"></div></div>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-row"><span class="form-label">Filler Metal Specification (SFA) Class:</span><div class="form-field"><input type="text" id="wpq_filler" placeholder="E7018"></div></div>
+                            <div class="form-row"><span class="form-label">Diameter (mm):</span><div class="form-field"><input type="text" id="wpq_filler_dia" placeholder="3.2"></div></div>
+                            <div class="form-row"><span class="form-label">Position:</span><div class="form-field"><select id="wpq_position"><option>1G</option><option>2G</option><option>3G</option><option>4G</option><option>6G</option></select></div></div>
+                        </div>
+     			<div class="table-header" style="grid-template-columns:3.5fr 1fr 1fr"><span>MANUAL OR SEMIAUTOMATIC VARIABLES FOR EACH PROCESS(QW-350)</span><span>ACTUAL VALUES</span><span>RANGE QUALIFIED</span></div>
+            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Backing(metal,weld metal,welded from both side, flux etc(QW-402)"><input placeholder="WELD METAL"><input placeholder="NIL"></div>
+            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="ASME P-NO to ASME P-NO (QW-402)"><input placeholder="1"><input placeholder="1  / Note 1"></div>
+            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Plate or Pipe(Enter Diameter if Pipe (QW-403)"><input placeholder="PIPE"><input placeholder="PLATE OR PIPE"></div>
+            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Filler Metal F-Number(QW-404)"><input placeholder="4"><input placeholder="4,3,2,1"></div>
+            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Filler Metal Product Form(solid,cored,flux-cored GTA/PAW(QW-404)"><input placeholder="No"><input placeholder="No"></div>
+            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Comsumable insert for GTAW or PAW(QW-404)"><input placeholder="No"><input placeholder="No"></div>
+            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Welding Deposit thickness for each process(QW-404)"><input placeholder="4 mm"><input placeholder="8 mm"></div>
+            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Welding position(1G,4G,  etc(QW-405)"><input placeholder="6G"><input placeholder="Note 2"></div>
+            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Progression(UPHILL/DOWNHILL)(QW-405)"><input placeholder="Uphill"><input placeholder="Uphill"></div>
+            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Backing gas for GTAW,PAW ro GMAW, fuel gas or OFW(QW-408)"><input placeholder="No"><input placeholder="No"></div>
+            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="GMAW transfer mode(QW-409)"><input placeholder="No"><input placeholder="No"></div>
+            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="GTAW welding current type/polarity(QW-409)"><input placeholder="No"><input placeholder="No"></div>
+                        </div>
+
+                        <!-- PAGE 2 for WPQ -->
+                        <div class="pdf-page" id="wqt-page2">
+                            <div class="table-header" style="grid-template-columns:3.5fr 1fr 1fr"><span>AUTOMATIC MACHINE WELDING VARIABLES FOR EACH PROCESS(QW-360)</span><span>ACTUAL VALUES</span><span>RANGE QUALIFIED</span></div>
+                            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Direct/remote visual control(QW-404)"><input placeholder="NIL"><input placeholder="NIL"></div>
+                            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Automatic Voltage Control(GTAW)"><input placeholder="NIL"><input placeholder="NIL"></div>
+                            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Automatic joint tracking"><input placeholder="NIL"><input placeholder="NIL"></div>
+                            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Welding Position(1G,5G etc)"><input placeholder="NIL"><input placeholder="NIL"></div>
+                            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Consumable insert"><input placeholder="NIL"><input placeholder="NIL"></div>
+                            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Backing(metal,weld metal,welded form both side, flux, etc)"><input placeholder="NIL"><input placeholder="NIL"></div>
+                            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Multiple or single per side"><input placeholder="NIL"><input placeholder="NIL"></div>
+                            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Change from automatic to machine"><input placeholder="NIL"><input placeholder="NIL"></div>
+                            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Filler for EBW or LBW"><input placeholder="NIL"><input placeholder="NIL"></div>
+                            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Laser type"><input placeholder="NIL"><input placeholder="NIL"></div>
+                            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Drive type for FRW"><input placeholder="NIL"><input placeholder="NIL"></div>
+                            <div class="table-row" style="grid-template-columns:3.5fr 1fr 1fr"><input value="Vacuum type for EBW"><input placeholder="NIL"><input placeholder="NIL"></div>
+
+                            <div class="section-header">GUIDED BEND TEST</div>
+                            <div class="table-header" style="grid-template-columns:1fr 1fr 1fr 1fr"><span>Guided Bends Test Type</span><span>QW-462.2(side)Result</span><span>QW-462.3(a)(Trans R & F)Type</span><span>QW-462.3(b)(Long R & F)Result</span></div>
+                            <div class="table-row" style="grid-template-columns:1fr 1fr 1fr 1fr"><input value="NIL"><input placeholder="NIL"><input placeholder="NIL"><input placeholder="NIL"></div>
+                            <div class="table-row" style="grid-template-columns:1fr 1fr 1fr 1fr"><input value="NIL"><input placeholder="NIL"><input placeholder="NIL"><input placeholder="NIL"></div>
+                            <div class="table-row" style="grid-template-columns:1fr 1fr 1fr 1fr"><input value="NIL"><input placeholder="NIL"><input placeholder="NIL"><input placeholder="NIL"></div>
+
+                            <div class="section-header">RESULT</div>
+                            <div class="grid-2">
+                                <div class="form-row"><span class="form-label">Visual examination results(QW-302.4):</span><div class="form-field"><input type="text" id="wpq_visual_result" placeholder="Satisfactory"></div></div>
+                                <div class="form-row"><span class="form-label">Radiographic test results(QW-304 & QW-305):</span><div class="form-field"><input type="text" id="wpq_rt_result" placeholder="Satisfactory"></div></div>
+                            </div>
+                            <p>For alternative qualification of groove weld by radiographic.</p><br>
+                            <div class="grid-2">
+                                <div class="form-row"><span class="form-label">Fillet weld fracture test:</span><div class="form-field"><input type="text" id="wpq_fillet_test" placeholder="NIL"></div></div>
+                                <div class="form-row"><span class="form-label">Length and percent of defect:</span><div class="form-field"><input type="text" id="wpq_defect_length" placeholder="NIL"></div></div>
+                            </div>
+                            <div class="grid-2">
+                                <div class="form-row"><span class="form-label">Macro test fusion:</span><div class="form-field"><input type="text" id="wpq_macro_fusion" placeholder="NIL"></div></div>
+                                <div class="form-row"><span class="form-label">Concavity/convexity:</span><div class="form-field"><input type="text" id="wpq_concavity" placeholder="NIL"></div></div>
+                            </div>
+                            <div class="grid-3">
+                                <div class="form-row"><span class="form-label">Welding test conducted by:</span><div class="form-field"><input type="text" id="wpq_welding_test_by" placeholder=""></div></div>
+                                <div class="form-row"><span class="form-label">Mechanical test conducted by:</span><div class="form-field"><input type="text" id="wpq_mech_test_by" placeholder=""></div></div>
+                                <div class="form-row"><span class="form-label">Laboratory test no.:</span><div class="form-field"><input type="text" id="wpq_lab_test_no" placeholder=""></div></div>
+                            </div>
+
+                            <div class="section-header">FINAL QUALIFICATION</div>
+                            <div class="form-row"><span class="form-label">Status:</span><div class="form-field"><select id="wpq_status"><option>Qualified</option><option>Not Qualified</option></select></div></div>
+                            <div class="form-row"><span class="form-label">NOTE:</span><div class="form-field"><textarea id="wpq_remarks" rows="2">1. P1 TO P11,P34,P41 TO P47 AND UNASSIGNED METAL OF SIMILAR CHEMICAL COMPOSITION TO SHERSE METAL.
+                        2. PLATE NOT OVER 500"OD - F,V, PIPE 2" TO 4"OD - F, PLATE & PIPE FILLET - F,H,V.</textarea></div></div>
+                            <p>We certify that the statements in this record are correct and that the test coupons were prepared, welded and tested in accordance with the requirements of Section IX 2023 of the ASME Code.</p>
+
+                            <div class="signature-section">
+                                <div class="signature-title">SIGNATURES</div>
+                                <div class="signature-grid">
+                                    <div class="signature-item"><strong>WRITTEN BY</strong><br><br><input type="text" id="wqt_written_by" placeholder="Name"><br><small>Date: <input type="date" id="wqt_written_date"></small></div>
+                                    <div class="signature-item"><strong>VERIFIED BY</strong><br><br><input type="text" id="wqt_verified_by" placeholder="Name"><br><small>Date: <input type="date" id="wqt_verified_date"></small></div>
+                                    <div class="signature-item"><strong>ORGANISATION</strong><br><br><input type="text" id="wqt_approved_by" placeholder="Name"><br><small>Name & No.: <input type="text" id="wqt_cwi_number" style="width:70px;border:none;border-bottom:1px dashed #999;outline:none;"></small></div>
+                                </div>
+                            </div>
+                        </div>
+                    <div class="btn-group" id="wqt-buttons">
+                        <button class="btn btn-primary" onclick="saveWQT()">Save WPQ</button>
+                        <button class="btn btn-success" onclick="generatePDF('wqt')">Generate PDF</button>
+                        <button class="btn btn-warning" onclick="clearWQTForm()">Clear Form</button>
+                    </div>
+                </div>
+                <div class="records-section"><h3>SAVED WPQ RECORDS</h3><div id="wqt_records_list"></div></div>
+            </div>
+
+        <div class="footer-note">
+            <input type="text" id="footer_address" value="NO.35 & 37, JLN UTAMA 1/17 TMN P'DUSTRIAN PUCHONG UTAMA 47100 PUCHONG SELANGOR">
+            <input type="text" id="footer_contact" placeholder="Contact">
+        </div>
+        </div>
+    </div>
+
+    <!-- Joint Library Modal -->
+    <div class="modal-overlay" id="jointLibraryModal" onclick="if(event.target===this)closeJointLibrary()">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Welding Joint Library</h3>
+                <button class="modal-close" onclick="closeJointLibrary()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:12px;color:#666;margin-bottom:14px;">Click a joint to place it in the sketch area. Hover over a card and click "Upload" to add your own joint image.</p>
+                <div class="joint-grid" id="jointGrid"></div>
+            </div>
+        </div>
+    </div>
+
+   <script>
+        let wpsRecords = JSON.parse(localStorage.getItem('aws_wps_records')) || [];
+        let pqrRecords = JSON.parse(localStorage.getItem('aws_pqr_records')) || [];
+        let wqtRecords = JSON.parse(localStorage.getItem('aws_wqt_records')) || [];
+        let wpsPhotos = { photo1: null, photo2: null };
+        let pqrPhotos = { photo1: null, photo2: null };
+
+        function updateAllCompanyNames() {
+            const n = document.getElementById('global_company_name').value;
+            document.getElementById('wps_company_name') && (document.getElementById('wps_company_name').value = n);
+            document.getElementById('pqr_company_name').value = n;
+            document.getElementById('wqt_company_name').value = n;
+        }
+
+        function updateAllCertifications() {
+            const c = document.getElementById('global_certification').value;
+            document.getElementById('wps_certification') && (document.getElementById('wps_certification').value = c);
+            document.getElementById('pqr_certification').value = c;
+            document.getElementById('wqt_certification').value = c;
+        }
+
+        function previewImage(input, previewId, containerId) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById(previewId).src = e.target.result;
+                    document.getElementById(previewId).style.display = 'block';
+                    document.getElementById(containerId).classList.add('has-image');
+                    if (containerId.includes('wps')) {
+                        previewId.includes('photo1') ? wpsPhotos.photo1 = e.target.result : wpsPhotos.photo2 = e.target.result;
+                    } else {
+                        previewId.includes('photo1') ? pqrPhotos.photo1 = e.target.result : pqrPhotos.photo2 = e.target.result;
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function switchTab(tabName, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            (el || event.target).classList.add('active');
+            if (tabName === 'wps') loadWPSRecords();
+            else if (tabName === 'pqr') loadPQRRecords();
+            else if (tabName === 'wqt') loadWQTRecords();
+        }
+
+        async function generatePDF(type) {
+            let pages, filename;
+            const addr = document.getElementById('footer_address').value;
+            const contact = document.getElementById('footer_contact').value;
+            const footerText = addr + (contact ? ' | ' + contact : '');
+            if (type === 'wps') { pages = ['wps-page1', 'wps-page2']; filename = `WPS_${document.getElementById('wps_number')?.value || 'DRAFT'}.pdf`; }
+            else if (type === 'pqr') { pages = ['pqr-page1', 'pqr-page2']; filename = `PQR_${document.getElementById('pqr_number').value || 'DRAFT'}.pdf`; }
+            else { pages = ['wqt-page1','wqt-page2']; filename = `WPQ_${document.getElementById('welder_name').value || 'DRAFT'}.pdf`; }
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            const margin = { top: 12, bottom: 12, left: 12, right: 12 };
+            const pageWidth = 210, pageHeight = 297, contentWidth = pageWidth - margin.left - margin.right;
+            let isFirstPage = true;
+            for (let pageId of pages) {
+                const el = document.getElementById(pageId);
+                if (!el) continue;
+                const form = el.closest('.aws-form');
+                const btns = form.querySelector('.btn-group');
+                if (btns) btns.style.display = 'none';
+                const photoBtns = form.querySelectorAll('.photo-action-btn, .joint-lib-btn');
+                photoBtns.forEach(b => b.style.display = 'none');
+                try {
+                    const canvas = await html2canvas(el, { scale: 2.5, backgroundColor: '#ffffff', logging: false });
+                    const availHeight = pageHeight - margin.top - margin.bottom - 6;
+                    let imgWidth = contentWidth, imgHeight = (canvas.height * contentWidth) / canvas.width;
+                    let xPos = margin.left, yPos = margin.top;
+                    if (imgHeight > availHeight) {
+                        const scale = availHeight / imgHeight;
+                        imgHeight = availHeight;
+                        imgWidth = contentWidth * scale;
+                        xPos = margin.left + (contentWidth - imgWidth) / 2;
+                    }
+                    if (!isFirstPage) pdf.addPage();
+                    isFirstPage = false;
+                    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', xPos, yPos, imgWidth, imgHeight);
+                } catch (e) { console.error(e); }
+                finally { if (btns) btns.style.display = 'flex'; photoBtns.forEach(b => b.style.display = ''); }
+            }
+            const pageCount = pdf.internal.getNumberOfPages();
+            for (let i = 1; i <= pageCount; i++) {
+                pdf.setPage(i);
+                pdf.setDrawColor(200); pdf.setLineWidth(0.3);
+                pdf.line(margin.left, pageHeight - margin.bottom - 3, pageWidth - margin.right, pageHeight - margin.bottom - 3);
+                pdf.setFontSize(8); pdf.setTextColor(100);
+                pdf.text(footerText, pageWidth / 2, pageHeight - margin.bottom + 3, { align: 'center' });
+                pdf.text(`Page ${i} of ${pageCount}`, pageWidth - margin.right, pageHeight - margin.bottom + 3, { align: 'right' });
+            }
+            pdf.save(filename);
+        }
+
+        function loadWPSRecords() {
+            const c = document.getElementById('wps_records_list');
+            if (!c) return;
+            c.innerHTML = '';
+            wpsRecords.forEach((r,i) => {
+                c.innerHTML += `<div class="record-item"><span><strong>${r.number}</strong><br><small>${r.standard || ''}</small></span><span><button class="btn-small btn-primary" onclick="viewWPS(${i})">View</button><button class="btn-small btn-warning" onclick="deleteWPS(${i})">Delete</button></span></div>`;
+            });
+        }
+
+        function saveWPS() {
+            const number = document.getElementById('wps_number').value;
+            if (!number) { alert('Enter WPS Number'); return; }
+            const d = {
+                number: number,
+                standard: document.getElementById('wps_standard').value,
+                company: document.getElementById('wps_company_name').value,
+                timestamp: new Date().toISOString()
+            };
+            wpsRecords.push(d);
+            localStorage.setItem('aws_wps_records', JSON.stringify(wpsRecords));
+            loadWPSRecords();
+            alert('WPS saved!');
+        }
+
+        function clearWPSForm() {
+            document.querySelectorAll('#wps input, #wps select, #wps textarea').forEach(e => e.value = '');
+            document.getElementById('wps_company_name').value = document.getElementById('global_company_name').value;
+            wpsPhotos = { photo1: null, photo2: null };
+            ['wps-photo1-preview','wps-photo2-preview'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) { el.style.display = 'none'; el.src = ''; }
+            });
+        }
+
+        function viewWPS(i) { alert(JSON.stringify(wpsRecords[i], null, 2)); }
+        function deleteWPS(i) { if(confirm('Delete?')) { wpsRecords.splice(i,1); localStorage.setItem('aws_wps_records', JSON.stringify(wpsRecords)); loadWPSRecords(); }}
+
+        function savePQR() {
+            const d = { number: document.getElementById('pqr_number').value, standard: document.getElementById('pqr_standard').value, company: document.getElementById('pqr_company_name').value, process: document.getElementById('pqr_process').value, base: document.getElementById('pqr_base_metal').value, photos: {...pqrPhotos}, timestamp: new Date().toISOString() };
+            if (!d.number) { alert('Enter PQR Number'); return; }
+            pqrRecords.push(d); localStorage.setItem('aws_pqr_records', JSON.stringify(pqrRecords)); loadPQRRecords(); alert('PQR saved!');
+        }
+
+        function saveWQT() {
+            const d = { name: document.getElementById('welder_name').value, stamp: document.getElementById('welder_stamp').value, standard: document.getElementById('wqt_standard').value, company: document.getElementById('wqt_company_name').value, process: document.getElementById('wpq_process').value, position: document.getElementById('wpq_position').value, status: document.getElementById('wpq_status').value, timestamp: new Date().toISOString() };
+            if (!d.name) { alert('Enter Welder Name'); return; }
+            wqtRecords.push(d); localStorage.setItem('aws_wqt_records', JSON.stringify(wqtRecords)); loadWQTRecords(); alert('WPQ saved!');
+        }
+
+        function loadPQRRecords() { const c = document.getElementById('pqr_records_list'); c.innerHTML = ''; pqrRecords.forEach((r,i) => { c.innerHTML += `<div class="record-item"><span><strong>${r.number}</strong> - ${r.process}<br><small>${r.standard}</small></span><span><button class="btn-small btn-primary" onclick="viewPQR(${i})">View</button><button class="btn-small btn-warning" onclick="deletePQR(${i})">Delete</button></span></div>`; }); }
+        function loadWQTRecords() { const c = document.getElementById('wqt_records_list'); c.innerHTML = ''; wqtRecords.forEach((r,i) => { c.innerHTML += `<div class="record-item"><span><strong>${r.name}</strong> (${r.stamp}) - ${r.process}<br><small>${r.standard}</small></span><span><button class="btn-small btn-primary" onclick="viewWQT(${i})">View</button><button class="btn-small btn-warning" onclick="deleteWQT(${i})">Delete</button></span></div>`; }); }
+        function viewPQR(i) { alert(JSON.stringify(pqrRecords[i], null, 2)); }
+        function viewWQT(i) { alert(JSON.stringify(wqtRecords[i], null, 2)); }
+        function deletePQR(i) { if(confirm('Delete?')) { pqrRecords.splice(i,1); localStorage.setItem('aws_pqr_records', JSON.stringify(pqrRecords)); loadPQRRecords(); }}
+        function deleteWQT(i) { if(confirm('Delete?')) { wqtRecords.splice(i,1); localStorage.setItem('aws_wqt_records', JSON.stringify(wqtRecords)); loadWQTRecords(); }}
+        function clearPQRForm() { document.querySelectorAll('#pqr input, #pqr select, #pqr textarea').forEach(e => e.value = ''); document.getElementById('pqr_company_name').value = document.getElementById('global_company_name').value; pqrPhotos = { photo1: null, photo2: null }; }
+        function clearWQTForm() { document.querySelectorAll('#wqt input, #wqt select, #wqt textarea').forEach(e => e.value = ''); document.getElementById('wqt_company_name').value = document.getElementById('global_company_name').value; }
+
+        // Document upload helpers
+        function uploadDocument(section) {
+            const input = document.getElementById(section + '-doc-input');
+            if (input) input.click();
+        }
+        function addDocument(section, input) {
+            const file = input.files[0];
+            if (!file) return;
+            const list = document.getElementById(section + '-docs');
+            if (list) {
+                list.innerHTML += `<div class="doc-item"><span class="doc-name">${file.name}</span><span class="doc-remove" onclick="this.parentElement.remove()">✕</span></div>`;
+            }
+            input.value = '';
+        }
+
+        // ========== TOGGLE REFERENCE SECTIONS ==========
+        function toggleSection(sectionId) {
+            const ref = document.getElementById(sectionId);
+            const icon = document.getElementById(sectionId.replace('-ref', '-icon'));
+            if (ref) {
+                if (ref.classList.contains('active')) {
+                    ref.classList.remove('active', 'show');
+                    if (icon) icon.textContent = '▼';
+                } else {
+                    ref.classList.add('active', 'show');
+                    if (icon) icon.textContent = '▲';
+                }
+            }
+        }
+
+        function toggleReference(refId) {
+            toggleSection(refId);
+        }
+
+        // ========== EXPAND/COLLAPSE ALL ==========
+        function expandAll() {
+            document.querySelectorAll('.reference-note').forEach(n => { n.classList.add('active', 'show'); });
+            document.querySelectorAll('.toggle-icon').forEach(a => a.textContent = '▲');
+        }
+
+        function collapseAll() {
+            document.querySelectorAll('.reference-note').forEach(n => { n.classList.remove('active', 'show'); });
+            document.querySelectorAll('.toggle-icon').forEach(a => a.textContent = '▼');
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'e') { e.preventDefault(); expandAll(); }
+            else if (e.ctrlKey && e.key === 'c') { e.preventDefault(); collapseAll(); }
+        });
+
+        // ========== JOINT LIBRARY ==========
+        const JOINT_TYPES = [
+            'Butt Joint backen','Butt Joint Baken Sequence', 'Single V Butt', 'Single V Butt Sequence',
+            'T-Joint','T-Joint Sequence', 'Double V Butt', 'Double V Butt Sequance', 'Corner Joint', 'Edge Joint',
+            'Lap Joint', 'Single Bevel', 'Double Bevel', 'J-Groove',
+            'Flare V', 'Flare Bevel', 'Single J', 'Double J'
+        ];
+        let jointLibraryTarget = null;
+        let jointLibraryData = JSON.parse(localStorage.getItem('wps_joint_library') || '{}');
+
+        // Function to draw joint types on canvas and return PNG data URL
+        function drawJointOnCanvas(key) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 100;
+            canvas.height = 150;
+            const ctx = canvas.getContext('2d');
+
+            // Clear canvas
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Set default styles
+            ctx.fillStyle = '#e8ecf1';
+            ctx.strokeStyle = '#2c3e50';
+            ctx.lineWidth = 4;
+            ctx.lineJoin = 'round';
+
+            const weldColor = '#e74c3c';
+            const dashPattern = [12, 8];
+
+            switch(key) {
+                case 'butt_joint_backen':
+                    // Left plate
+                    ctx.fillStyle = '#e8ecf1';
+                    ctx.strokeStyle = '#2c3e50';
+                    ctx.lineWidth = 4;
+                    roundRect(ctx, 40, 50, 150, 200, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Right plate
+                    roundRect(ctx, 210, 50, 150, 200, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Weld line
+                    ctx.strokeStyle = weldColor;
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(190, 50);
+                    ctx.lineTo(190, 250);
+                    ctx.stroke();
+                    break;
+
+                case 'Butt Joint Baken Sequence':
+                    // Left plate with bevel
+                    ctx.fillStyle = '#e8ecf1';
+                    ctx.strokeStyle = '#2c3e50';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(40, 50);
+                    ctx.lineTo(160, 50);
+                    ctx.lineTo(190, 250);
+                    ctx.lineTo(40, 250);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Right plate with bevel
+                    ctx.beginPath();
+                    ctx.moveTo(230, 50);
+                    ctx.lineTo(360, 50);
+                    ctx.lineTo(360, 250);
+                    ctx.lineTo(210, 250);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Weld preparation lines
+                    ctx.strokeStyle = weldColor;
+                    ctx.setLineDash(dashPattern);
+                    ctx.beginPath();
+                    ctx.moveTo(160, 50);
+                    ctx.lineTo(190, 250);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(230, 50);
+                    ctx.lineTo(210, 250);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Weld cap
+                    ctx.beginPath();
+                    ctx.moveTo(190, 250);
+                    ctx.lineTo(210, 250);
+                    ctx.stroke();
+                    break;
+
+                case 'Single_V_Butt':
+                    // Left plate
+                    ctx.fillStyle = '#e8ecf1';
+                    ctx.strokeStyle = '#2c3e50';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(40, 50);
+                    ctx.lineTo(160, 50);
+                    ctx.lineTo(190, 150);
+                    ctx.lineTo(160, 250);
+                    ctx.lineTo(40, 250);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Right plate
+                    ctx.beginPath();
+                    ctx.moveTo(230, 50);
+                    ctx.lineTo(360, 50);
+                    ctx.lineTo(360, 250);
+                    ctx.lineTo(230, 250);
+                    ctx.lineTo(210, 150);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Weld lines
+                    ctx.strokeStyle = weldColor;
+                    ctx.setLineDash(dashPattern);
+                    ctx.beginPath();
+                    ctx.moveTo(160, 50);
+                    ctx.lineTo(190, 150);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(160, 250);
+                    ctx.lineTo(190, 150);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(230, 50);
+                    ctx.lineTo(210, 150);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(230, 250);
+                    ctx.lineTo(210, 150);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    break;
+
+                case 'Single_V_Butt_sequence':
+                    // Left plate
+                    ctx.fillStyle = '#e8ecf1';
+                    ctx.strokeStyle = '#2c3e50';
+                    ctx.lineWidth = 4;
+                    roundRect(ctx, 40, 50, 145, 200, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Right plate
+                    roundRect(ctx, 215, 50, 145, 200, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // U-groove
+                    ctx.strokeStyle = weldColor;
+                    ctx.beginPath();
+                    ctx.moveTo(185, 250);
+                    ctx.quadraticCurveTo(185, 160, 200, 135);
+                    ctx.quadraticCurveTo(215, 160, 215, 250);
+                    ctx.stroke();
+                    break;
+
+                case 'T_joint':
+                    // Horizontal plate
+                    ctx.fillStyle = '#e8ecf1';
+                    ctx.strokeStyle = '#2c3e50';
+                    ctx.lineWidth = 4;
+                    roundRect(ctx, 40, 190, 320, 60, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Vertical plate
+                    roundRect(ctx, 170, 40, 60, 150, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Weld triangle
+                    ctx.fillStyle = weldColor;
+                    ctx.globalAlpha = 0.4;
+                    ctx.beginPath();
+                    ctx.moveTo(165, 160);
+                    ctx.lineTo(235, 160);
+                    ctx.lineTo(200, 198);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    break;
+
+                case 'T_Joint_Secuence':
+                    // Horizontal plate
+                    ctx.fillStyle = '#e8ecf1';
+                    ctx.strokeStyle = '#2c3e50';
+                    ctx.lineWidth = 4;
+                    roundRect(ctx, 40, 180, 320, 70, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Vertical plate
+                    roundRect(ctx, 270, 40, 90, 140, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Weld triangle
+                    ctx.fillStyle = weldColor;
+                    ctx.globalAlpha = 0.4;
+                    ctx.beginPath();
+                    ctx.moveTo(265, 175);
+                    ctx.lineTo(355, 175);
+                    ctx.lineTo(265, 100);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    break;
+
+                case 'Fillet Weld':
+                    // Horizontal plate
+                    ctx.fillStyle = '#e8ecf1';
+                    ctx.strokeStyle = '#2c3e50';
+                    ctx.lineWidth = 4;
+                    roundRect(ctx, 40, 180, 220, 70, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Vertical plate
+                    roundRect(ctx, 260, 40, 100, 210, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Weld triangle
+                    ctx.fillStyle = weldColor;
+                    ctx.globalAlpha = 0.4;
+                    ctx.beginPath();
+                    ctx.moveTo(255, 175);
+                    ctx.lineTo(350, 175);
+                    ctx.lineTo(255, 245);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    break;
+
+                case 'Fillet Sequence':
+                    // Left plate
+                    ctx.fillStyle = '#e8ecf1';
+                    ctx.strokeStyle = '#2c3e50';
+                    ctx.lineWidth = 4;
+                    roundRect(ctx, 40, 60, 145, 180, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Right plate
+                    roundRect(ctx, 215, 60, 145, 180, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Weld area
+                    ctx.fillStyle = weldColor;
+                    ctx.globalAlpha = 0.4;
+                    roundRect(ctx, 185, 120, 30, 60, 3);
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    break;
+
+                case 'Double V Butt Sequence':
+                    // Bottom plate
+                    ctx.fillStyle = '#e8ecf1';
+                    ctx.strokeStyle = '#2c3e50';
+                    ctx.lineWidth = 4;
+                    roundRect(ctx, 40, 140, 200, 110, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Top plate
+                    roundRect(ctx, 160, 60, 200, 110, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Weld triangle
+                    ctx.fillStyle = weldColor;
+                    ctx.globalAlpha = 0.4;
+                    ctx.beginPath();
+                    ctx.moveTo(240, 130);
+                    ctx.lineTo(310, 130);
+                    ctx.lineTo(310, 85);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    break;
+
+                case 'single_bevel':
+                    // Left plate
+                    ctx.fillStyle = '#e8ecf1';
+                    ctx.strokeStyle = '#2c3e50';
+                    ctx.lineWidth = 4;
+                    roundRect(ctx, 40, 50, 150, 200, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Right plate with bevel
+                    ctx.beginPath();
+                    ctx.moveTo(210, 50);
+                    ctx.lineTo(360, 50);
+                    ctx.lineTo(360, 250);
+                    ctx.lineTo(190, 250);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Weld line
+                    ctx.strokeStyle = weldColor;
+                    ctx.setLineDash(dashPattern);
+                    ctx.beginPath();
+                    ctx.moveTo(190, 250);
+                    ctx.lineTo(210, 50);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    break;
+
+                case 'Single-V Butt':
+                    // Left plate
+                    ctx.fillStyle = '#e8ecf1';
+                    ctx.strokeStyle = '#2c3e50';
+                    ctx.lineWidth = 4;
+                    roundRect(ctx, 40, 50, 150, 200, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Right plate with double bevel
+                    ctx.beginPath();
+                    ctx.moveTo(210, 50);
+                    ctx.lineTo(360, 50);
+                    ctx.lineTo(360, 250);
+                    ctx.lineTo(190, 250);
+                    ctx.lineTo(210, 150);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Weld lines
+                    ctx.strokeStyle = weldColor;
+                    ctx.setLineDash(dashPattern);
+                    ctx.beginPath();
+                    ctx.moveTo(190, 250);
+                    ctx.lineTo(210, 150);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(190, 250);
+                    ctx.lineTo(210, 50);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    break;
+
+                case 'j_groove':
+                    // Left plate
+                    ctx.fillStyle = '#e8ecf1';
+                    ctx.strokeStyle = '#2c3e50';
+                    ctx.lineWidth = 4;
+                    roundRect(ctx, 40, 50, 150, 200, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Right plate
+                    roundRect(ctx, 210, 50, 150, 200, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // J-groove
+                    ctx.strokeStyle = weldColor;
+                    ctx.setLineDash(dashPattern);
+                    ctx.beginPath();
+                    ctx.moveTo(190, 250);
+                    ctx.quadraticCurveTo(190, 140, 200, 110);
+                    ctx.quadraticCurveTo(210, 80, 210, 50);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    break;
+
+                case 'flare_v':
+                    // Left plate with flare
+                    ctx.fillStyle = '#e8ecf1';
+                    ctx.strokeStyle = '#2c3e50';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(40, 250);
+                    ctx.lineTo(40, 90);
+                    ctx.quadraticCurveTo(40, 50, 70, 50);
+                    ctx.lineTo(170, 50);
+                    ctx.quadraticCurveTo(200, 50, 200, 90);
+                    ctx.lineTo(200, 250);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Right plate with flare
+                    ctx.beginPath();
+                    ctx.moveTo(360, 250);
+                    ctx.lineTo(360, 90);
+                    ctx.quadraticCurveTo(360, 50, 330, 50);
+                    ctx.lineTo(230, 50);
+                    ctx.quadraticCurveTo(200, 50, 200, 90);
+                    ctx.lineTo(200, 250);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Weld line
+                    ctx.strokeStyle = weldColor;
+                    ctx.beginPath();
+                    ctx.moveTo(190, 250);
+                    ctx.lineTo(210, 250);
+                    ctx.stroke();
+                    break;
+
+                case 'flare_bevel':
+                    // Left plate
+                    ctx.fillStyle = '#e8ecf1';
+                    ctx.strokeStyle = '#2c3e50';
+                    ctx.lineWidth = 4;
+                    roundRect(ctx, 40, 50, 150, 200, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Right plate with flare
+                    ctx.beginPath();
+                    ctx.moveTo(360, 250);
+                    ctx.lineTo(360, 90);
+                    ctx.quadraticCurveTo(360, 50, 330, 50);
+                    ctx.lineTo(230, 50);
+                    ctx.quadraticCurveTo(200, 50, 200, 90);
+                    ctx.lineTo(200, 250);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Weld line
+                    ctx.strokeStyle = weldColor;
+                    ctx.setLineDash(dashPattern);
+                    ctx.beginPath();
+                    ctx.moveTo(190, 250);
+                    ctx.lineTo(210, 90);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    break;
+
+                case 'single_j':
+                    // Left plate
+                    ctx.fillStyle = '#e8ecf1';
+                    ctx.strokeStyle = '#2c3e50';
+                    ctx.lineWidth = 4;
+                    roundRect(ctx, 40, 50, 150, 200, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Right plate
+                    roundRect(ctx, 210, 50, 150, 200, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Single J
+                    ctx.strokeStyle = weldColor;
+                    ctx.setLineDash(dashPattern);
+                    ctx.beginPath();
+                    ctx.moveTo(190, 250);
+                    ctx.quadraticCurveTo(190, 170, 200, 140);
+                    ctx.quadraticCurveTo(210, 110, 210, 50);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    break;
+
+                case 'double_j':
+                    // Left plate
+                    ctx.fillStyle = '#e8ecf1';
+                    ctx.strokeStyle = '#2c3e50';
+                    ctx.lineWidth = 4;
+                    roundRect(ctx, 40, 50, 150, 200, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Right plate
+                    roundRect(ctx, 210, 50, 150, 200, 5);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Double J
+                    ctx.strokeStyle = weldColor;
+                    ctx.setLineDash(dashPattern);
+                    ctx.beginPath();
+                    ctx.moveTo(190, 250);
+                    ctx.quadraticCurveTo(190, 180, 200, 155);
+                    ctx.quadraticCurveTo(210, 130, 210, 50);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(210, 250);
+                    ctx.quadraticCurveTo(210, 180, 200, 155);
+                    ctx.quadraticCurveTo(190, 130, 190, 50);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    break;
+            }
+
+            // Add label
+            ctx.fillStyle = '#2c3e50';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            const labels = {
+                'butt_joint': 'BUTT JOINT',
+                'single_v_butt': 'SINGLE V BUTT',
+                'double_v_butt': 'DOUBLE V BUTT',
+                'single_u_butt': 'SINGLE U BUTT',
+                't_joint': 'T-JOINT',
+                'fillet_joint': 'FILLET JOINT',
+                'corner_joint': 'CORNER JOINT',
+                'edge_joint': 'EDGE JOINT',
+                'lap_joint': 'LAP JOINT',
+                'single_bevel': 'SINGLE BEVEL',
+                'double_bevel': 'DOUBLE BEVEL',
+                'j_groove': 'J-GROOVE',
+                'flare_v': 'FLARE V',
+                'flare_bevel': 'FLARE BEVEL',
+                'single_j': 'SINGLE J',
+                'double_j': 'DOUBLE J'
+            };
+            ctx.fillText(labels[key] || '', 200, 285);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        // Helper function for rounded rectangles
+        function roundRect(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+        }
+
+        function getDefaultJointSVG(key) {
+            return drawJointOnCanvas(key);
+        }
+
+        // Fill empty library slots with default images (preserves user-uploaded images)
+        JOINT_TYPES.forEach(name => {
+            const key = name.toLowerCase().replace(/\s+/g, '_');
+            if (!jointLibraryData[key]) {
+                jointLibraryData[key] = getDefaultJointSVG(key);
+            }
+        });
+        localStorage.setItem('wps_joint_library', JSON.stringify(jointLibraryData));
+
+        function openJointLibrary(targetInputId) {
+            jointLibraryTarget = targetInputId;
+            renderJointGrid();
+            document.getElementById('jointLibraryModal').classList.add('active');
+        }
+
+        function closeJointLibrary() {
+            document.getElementById('jointLibraryModal').classList.remove('active');
+            jointLibraryTarget = null;
+        }
+
+        function renderJointGrid() {
+            const grid = document.getElementById('jointGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            JOINT_TYPES.forEach(name => {
+                const key = name.toLowerCase().replace(/\s+/g, '_');
+                const imgData = jointLibraryData[key];
+                const card = document.createElement('div');
+                card.className = 'joint-card';
+                card.style.cssText = 'border:2px solid #ddd; border-radius:8px; padding:10px; background:white;';
+
+                card.innerHTML = `
+                    <div onclick="selectJoint('${key}')" style="
+                        width:100%;
+                        height:200px;
+                        display:flex;
+                        align-items:center;
+                        justify-content:center;
+                        background:#f8f9fa;
+                        border-radius:6px;
+                        cursor:pointer;
+                        overflow:hidden;
+                        margin-bottom:10px;
+                    ">
+                        <img src="${imgData}" alt="${name}" style="
+                            width:100%;
+                            height:100%;
+                            object-fit:contain;
+                        ">
+                    </div>
+                    <div style="text-align:center; font-weight:bold; color:#2c3e50; margin-bottom:10px; font-size:14px;">${name}</div>
+                    <div style="position:relative;">
+                        <input type="file" accept="image/*" onchange="uploadJointImage('${key}', this)" style="
+                            position:absolute;
+                            top:0;
+                            left:0;
+                            width:100%;
+                            height:100%;
+                            opacity:0;
+                            cursor:pointer;
+                        ">
+                        <div style="text-align:center; padding:8px; background:#007bff; color:white; border-radius:4px; cursor:pointer; font-size:12px;">Upload</div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function selectJoint(key) {
+            const imgData = jointLibraryData[key];
+            if (!imgData) {
+                alert('No image available for this joint type.');
+                return;
+            }
+            if (!jointLibraryTarget) return;
+
+            const preview = document.getElementById(jointLibraryTarget + '-preview');
+            const container = document.getElementById(jointLibraryTarget + '-container');
+
+            if (preview) {
+                preview.src = imgData;
+                preview.style.display = 'block';
+            }
+            if (container) container.classList.add('has-image');
+
+            if (jointLibraryTarget.includes('wps')) {
+                jointLibraryTarget.includes('photo1') ? wpsPhotos.photo1 = imgData : wpsPhotos.photo2 = imgData;
+            } else if (jointLibraryTarget.includes('pqr')) {
+                jointLibraryTarget.includes('photo1') ? pqrPhotos.photo1 = imgData : pqrPhotos.photo2 = imgData;
+            }
+
+            if (jointLibraryTarget.includes('photo1')) {
+                const sel = document.getElementById('joint_type');
+                if (sel) {
+                    const jointTypeMap = {
+                        butt_joint: 'Butt', single_v_butt: 'Butt', double_v_butt: 'Butt',
+                        single_u_butt: 'Butt', t_joint: 'T-Joint', fillet_joint: 'Fillet',
+                        corner_joint: 'Corner', edge_joint: 'Edge', lap_joint: 'Lap',
+                        single_bevel: 'Butt', double_bevel: 'Butt', j_groove: 'Butt',
+                        flare_v: 'Butt', flare_bevel: 'Butt', single_j: 'Butt', double_j: 'Butt'
+                    };
+                    if (jointTypeMap[key]) sel.value = jointTypeMap[key];
+                }
+            }
+            closeJointLibrary();
+        }
+
+        function uploadJointImage(key, input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                jointLibraryData[key] = e.target.result;
+                localStorage.setItem('wps_joint_library', JSON.stringify(jointLibraryData));
+                renderJointGrid();
+            };
+            reader.readAsDataURL(file);
+        }
+        // ========== INIT ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPQRRecords();
+            loadWQTRecords();
+            updateAllCompanyNames();
+            updateAllCertifications();
+            document.getElementById('wps-photo1')?.addEventListener('change', function() { previewImage(this, 'wps-photo1-preview', 'wps-photo1-container'); });
+            document.getElementById('wps-photo2')?.addEventListener('change', function() { previewImage(this, 'wps-photo2-preview', 'wps-photo2-container'); });
+            document.getElementById('pqr-photo1')?.addEventListener('change', function() { previewImage(this, 'pqr-photo1-preview', 'pqr-photo1-container'); });
+            document.getElementById('pqr-photo2')?.addEventListener('change', function() { previewImage(this, 'pqr-photo2-preview', 'pqr-photo2-container'); });
+        });
+    </script>
+</body>
+</html>
+
